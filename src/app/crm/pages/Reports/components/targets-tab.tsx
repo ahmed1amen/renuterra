@@ -2,7 +2,14 @@
 
 import { Pencil, Target } from "lucide-react";
 import { useState } from "react";
-import { UserChip } from "@/app/crm/components";
+import type { ReportData } from "@/app/crm/components";
+import {
+  NUM,
+  REPS,
+  THIS_YEAR,
+  UserChip,
+  YEAR_OPTIONS,
+} from "@/app/crm/components";
 import { formatAed } from "@/app/crm/utils";
 import { ChoiceChips } from "@/components/shared";
 import { Button } from "@/components/ui/button";
@@ -25,8 +32,6 @@ import {
 } from "@/components/ui/table";
 import { yearlyTarget } from "@/features/crm";
 import { cn } from "@/lib/utils";
-import type { ReportData } from "../hooks";
-import { NUM, REPS, THIS_YEAR, YEAR_OPTIONS } from "./report-ui";
 import { SetTargetDialog, type TargetPreset } from "./set-target-dialog";
 
 /** Targets per salesperson for a year: monthly MRR, monthly SER and yearly (docs/product/crm.md section 8). */

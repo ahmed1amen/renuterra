@@ -39,7 +39,7 @@ Nav groups: an unlabelled main group (Dashboard, Dispatch, Routes, Appointments,
 
 ## CRM (`src/app/crm/`)
 
-The CRM app is built; rules and decisions are in [crm.md](./crm.md). Nav groups: **Sell** (Dashboard, Leads, Opportunities, Quotes, Contracts), **Accounts** (Customers, Cases) and **Insights** (Reports, Price engine). The primary action is **New lead**. Customers, service points and the service catalogue are the same records Field Service uses.
+The CRM app is built; rules and decisions are in [crm.md](./crm.md). Nav groups: **Sell** (Dashboard, Leads, Opportunities, Quotes, Contracts), **Accounts** (Customers, Service points, Cases) and **Insights** (Pipeline tracker, Reports, Price engine). The primary action is **New lead**. Customers, service points and the service catalogue are the same records Field Service uses (one shared store), and contracts in force become Field Service service lines.
 
 | Route | Screen | Purpose / key content |
 | --- | --- | --- |
@@ -48,9 +48,11 @@ The CRM app is built; rules and decisions are in [crm.md](./crm.md). Nav groups:
 | `/crm/opportunities` (+ `[id]`) | Opportunities | Board by stage (derived from quotes and contracts, so cards don't drag) and list; flags for stale, closing soon, overdue next action; detail with stage path, next action (Mark done), quotes, contracts, append-only notes, **Mark lost** with a reason. |
 | `/crm/quotes` (+ `new`, `[id]`) | Quotes + builder | Lines are service item × service point with collection and disposal fees, frequency, MOQ, rebate, rental; live monthly estimate and value by revenue type; site pin and yearly-fee checks; status actions and **Convert to contract**; each line can open the price engine prefilled. |
 | `/crm/contracts` (+ `[id]`) | Contracts | Status always computed for today (expired, then terminated 30 days after); renewal reminders; Sign, Activate, Renew (`-R1`), New version (`-v2`), No renewal, Terminate; lines that Field Service schedules; renewal and version family. |
-| `/crm/customers` (+ `[id]`) | Customers | Commercial view of the shared customer record; New customer (also `?new=1`); detail tabs Overview, Service points (name and pin checks, invoice identity), Contacts (one primary), Billing entities (one default), Opportunities, Quotes, Contracts, Cases; Mark passive with a reason. |
+| `/crm/customers` (+ `[id]`) | Customers | Commercial view of the shared customer record; New customer (also `?new=1`); detail tabs Overview, Service points (map pin picker, name and pin checks, invoice identity), Contacts (one primary), Billing entities (one default), Opportunities, Quotes, Contracts, Cases; Mark passive with a reason. |
 | `/crm/cases` (+ `[id]`) | Cases | Active, overdue, urgent and resolved tiles; New case (also `?new=1&customer=`); detail with conversation (internal notes and customer replies), status with resolution notes, reassignment, response target. |
-| `/crm/reports` | Reports | Pipeline tracker per salesperson, Targets (monthly MRR and SER, yearly), Account managers, Renewals. |
+| `/crm/service-points` | Service points | Every site on one map with a hover card (details, services, orders, summary), insight tiles, sites by area and stream, and a filtered list. |
+| `/crm/pipeline-tracker` | Pipeline tracker | One card per salesperson: funnel, wins, open pipeline, win rate, this month's MRR and SER against target, monthly won trend. |
+| `/crm/reports` | Reports | Targets (monthly MRR and SER, yearly), Account managers, Renewals. |
 | `/crm/price-engine` | Price engine | Calculator from a service item explained by its container type; cost mix, suggested collection fee per basis unit and disposal fee per ton, margin badge; editable rate book for the session. |
 
 Still to build from the old CRM, each as its own app: Invoicing (monthly run, invoices, AR), Compliance and ESG (destruction certificates, waste reports), Customer Portal, and the calls log. The **Sales** app (`/sales`) predates the CRM app and is kept as is for now.

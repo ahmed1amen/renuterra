@@ -4,7 +4,8 @@ import type { LucideIcon } from "lucide-react";
 import { CalendarClock, History } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { ContractStatusPill, UserChip } from "@/app/crm/components";
+import type { ReportData } from "@/app/crm/components";
+import { ContractStatusPill, NUM, UserChip } from "@/app/crm/components";
 import { formatAedShort, formatDate, formatDaysFrom } from "@/app/crm/utils";
 import { EmptyState } from "@/components/shared";
 import {
@@ -24,8 +25,6 @@ import {
 } from "@/components/ui/table";
 import { type RenewalReminder, renewalReminders } from "@/features/crm";
 import { cn } from "@/lib/utils";
-import type { ReportData } from "../hooks";
-import { NUM } from "./report-ui";
 
 /**
  * Renewal reminders (docs/product/crm.md section 5): contracts in force ending

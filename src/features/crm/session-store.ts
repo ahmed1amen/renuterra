@@ -14,12 +14,16 @@
 import { useMemo } from "react";
 import { create } from "zustand";
 import {
+  currentCustomers,
+  syncContractServiceLines,
+  useSharedCustomers,
+  useSharedServicePoints,
+} from "@/features/customers";
+import {
   type CaseStatus,
   CONTRACTS,
   type Contract,
   type ContractStatus,
-  CUSTOMERS,
-  type Customer,
   LEAD_INTERACTIONS,
   LEADS,
   type Lead,
@@ -34,8 +38,6 @@ import {
   type RateBook,
   type SalesTarget,
   SERVICE_ITEMS,
-  SERVICE_POINTS,
-  type ServicePoint,
   SUPPORT_CASES,
   type SupportCase,
 } from "@/mocks";
@@ -78,8 +80,6 @@ type Records = {
   quotes: Quote;
   contracts: Contract;
   cases: SupportCase;
-  customers: Customer;
-  servicePoints: ServicePoint;
 };
 
 type SliceKey = keyof Records;
@@ -101,8 +101,6 @@ export const useCrmStore = create<CrmState>(() => ({
   quotes: empty(),
   contracts: empty(),
   cases: empty(),
-  customers: empty(),
-  servicePoints: empty(),
   targets: {},
   rateBook: {},
   currentUserId: "usr_1",
@@ -122,8 +120,6 @@ const FIXTURES: { [K in SliceKey]: RecordOf<K>[] } = {
   quotes: QUOTES,
   contracts: CONTRACTS,
   cases: SUPPORT_CASES,
-  customers: CUSTOMERS,
-  servicePoints: SERVICE_POINTS,
 };
 
 /** Fixtures + this session, right now (for workflows and numbering). */
@@ -249,19 +245,13 @@ export function useCases() {
 /** Customers as the CRM sees them (fixtures + this session's edits). */
 export function useCrmCustomers() {
   const query = useCrmCustomersQuery();
-  const data = useMerged(
-    query.data,
-    useCrmStore((s) => s.customers),
-  );
+  const data = useSharedCustomers(query.data);
   return { ...query, data };
 }
 
 export function useCrmServicePoints() {
   const query = useCrmServicePointsQuery();
-  const data = useMerged(
-    query.data,
-    useCrmStore((s) => s.servicePoints),
-  );
+  const data = useSharedServicePoints(query.data);
   return { ...query, data };
 }
 
@@ -334,7 +324,7 @@ export function convertLead(lead: Lead) {
     "opportunities",
     opportunityFromLead(
       lead,
-      current("customers"),
+      currentCustomers(),
       {
         id: newId("opp"),
         number: nextNumber(
@@ -513,7 +503,8 @@ export function setContractStatus(contract: Contract, status: ContractStatus) {
     changes.terminatedAt = at;
     changes.lines = contract.lines.map((l) => ({ ...l, active: false }));
   }
-  updateContract(contract.id, changes);
+  // A renewal going live retires the original first, so its lines hand over
+  // to the renewal's instead of being stopped after them.
   if (status === "active" && contract.renewedFromId) {
     const original = current("contracts").find(
       (c) => c.id === contract.renewedFromId,
@@ -523,7 +514,19 @@ export function setContractStatus(contract: Contract, status: ContractStatus) {
         status: "expired",
         lines: original.lines.map((l) => ({ ...l, active: false })),
       });
+      syncContractServiceLines(original, "expired");
     }
+  }
+  updateContract(contract.id, changes);
+  // Field Service schedules what is in force (docs/product/crm.md section 5).
+  if (status === "signed" || status === "active") {
+    syncContractServiceLines(contract, "active");
+  } else if (
+    status === "terminated" ||
+    status === "expired" ||
+    status === "cancelled"
+  ) {
+    syncContractServiceLines(contract, "expired");
   }
 }
 
@@ -544,6 +547,8 @@ export function amend(contract: Contract) {
     status: "superseded",
     lines: contract.lines.map((l) => ({ ...l, active: false })),
   });
+  // Service stops until the new version is signed or activated.
+  syncContractServiceLines(contract, "expired");
   return next;
 }
 
@@ -557,51 +562,17 @@ export function setNoRenewal(contract: Contract, reason: string | null) {
 
 // ---------------------------------------------------------------- customers
 
-export type CustomerInput = Omit<Customer, "id" | "number" | "createdAt">;
-
-export function createCustomer(input: CustomerInput) {
-  return add("customers", {
-    ...input,
-    id: newId("cust"),
-    number: nextNumber(
-      "REN-CUST-",
-      current("customers").map((c) => c.number),
-    ),
-    createdAt: now(),
-  });
-}
-
-export function updateCustomer(id: string, changes: Partial<Customer>) {
-  patch("customers", id, changes);
-}
-
-export function setCustomerPassive(customer: Customer, reason: string | null) {
-  updateCustomer(customer.id, {
-    status: reason ? "passive" : "active",
-    passiveReason: reason,
-  });
-}
-
-export type ServicePointInput = Omit<
-  ServicePoint,
-  "id" | "number" | "serviceLines"
->;
-
-export function createServicePoint(input: ServicePointInput) {
-  return add("servicePoints", {
-    ...input,
-    id: newId("sp"),
-    number: nextNumber(
-      "REN-SP-",
-      current("servicePoints").map((s) => s.number),
-    ),
-    serviceLines: [],
-  });
-}
-
-export function updateServicePoint(id: string, changes: Partial<ServicePoint>) {
-  patch("servicePoints", id, changes);
-}
+// Customers and service points are shared with Field Service: one record,
+// one store (src/features/customers).
+export {
+  type CustomerInput,
+  createCustomer,
+  createServicePoint,
+  type ServicePointInput,
+  setCustomerPassive,
+  updateCustomer,
+  updateServicePoint,
+} from "@/features/customers";
 
 // ---------------------------------------------------------------- cases
 

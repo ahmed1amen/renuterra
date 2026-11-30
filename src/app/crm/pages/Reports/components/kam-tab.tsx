@@ -3,7 +3,8 @@
 import { ArrowUpRight, Users } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { UserChip } from "@/app/crm/components";
+import type { ReportData } from "@/app/crm/components";
+import { NUM, UserChip } from "@/app/crm/components";
 import { formatAedShort, formatCount } from "@/app/crm/utils";
 import { EmptyState } from "@/components/shared";
 import {
@@ -25,8 +26,6 @@ import {
 import { kamReport } from "@/features/crm";
 import { cn } from "@/lib/utils";
 import { USERS } from "@/mocks";
-import type { ReportData } from "../hooks";
-import { NUM } from "./report-ui";
 
 /**
  * Account managers (docs/product/crm.md section 8): per KAM, their customers,

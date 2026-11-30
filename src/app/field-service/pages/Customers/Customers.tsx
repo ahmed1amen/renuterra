@@ -4,7 +4,6 @@ import { Building2, Search, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
 import {
   EmptyState,
   ErrorState,
@@ -170,13 +169,11 @@ export default function Customers() {
         title="Customers"
         description="Companies we collect from, their service points and upcoming visits."
         actions={
+          // One customer record across the platform: it is created in the CRM.
           <Button
             size="sm"
-            onClick={() =>
-              toast.info("New customers come from signed contracts", {
-                description: "Prototype: onboarding lives in Sales.",
-              })
-            }
+            nativeButton={false}
+            render={<Link href="/crm/customers?new=1" />}
           >
             <Building2 data-icon="inline-start" />
             New customer

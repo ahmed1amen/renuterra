@@ -17,10 +17,12 @@ import {
   LayoutDashboard,
   ListChecks,
   type LucideIcon,
+  MapPin,
   Palette,
   Radio,
   Route as RouteIcon,
   ScrollText,
+  Trophy,
   Truck,
   UserPlus,
   UserRoundSearch,
@@ -219,12 +221,22 @@ export const APP_NAVS: AppNav[] = [
         label: "Accounts",
         items: [
           { label: "Customers", href: "/crm/customers", icon: Building2 },
+          {
+            label: "Service points",
+            href: "/crm/service-points",
+            icon: MapPin,
+          },
           { label: "Cases", href: "/crm/cases", icon: Headset },
         ],
       },
       {
         label: "Insights",
         items: [
+          {
+            label: "Pipeline tracker",
+            href: "/crm/pipeline-tracker",
+            icon: Trophy,
+          },
           { label: "Reports", href: "/crm/reports", icon: BarChart3 },
           {
             label: "Price engine",

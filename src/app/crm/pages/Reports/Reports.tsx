@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
+import { useReportData } from "@/app/crm/components";
 import { formatAedShort, formatCount, formatPct } from "@/app/crm/utils";
 import { ErrorState, KpiCard, PageHeader } from "@/components/shared";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,11 +13,9 @@ import {
   renewalReminders,
   targetProgress,
 } from "@/features/crm";
-import { KamTab, RenewalsTab, TargetsTab, TrackerTab } from "./components";
-import { useReportData } from "./hooks";
+import { KamTab, RenewalsTab, TargetsTab } from "./components";
 
 const TABS = [
-  { id: "tracker", label: "Pipeline tracker" },
   { id: "targets", label: "Targets" },
   { id: "kam", label: "Account managers" },
   { id: "renewals", label: "Renewals" },
@@ -35,8 +34,8 @@ export default function Reports() {
 }
 
 /**
- * Sales reports (docs/product/crm.md section 8): the pipeline tracker,
- * targets, account managers and renewal reminders. `?tab=` opens a tab, so
+ * Sales reports (docs/product/crm.md section 8): targets, account managers
+ * and renewal reminders; the pipeline tracker has its own page. `?tab=` opens a tab, so
  * the dashboard can link straight to targets.
  */
 function ReportsBody() {
@@ -44,9 +43,9 @@ function ReportsBody() {
   const router = useRouter();
   const pathname = usePathname();
   const raw = params.get("tab");
-  const tab: Tab = isTab(raw) ? raw : "tracker";
+  const tab: Tab = isTab(raw) ? raw : "targets";
   const setTab = (next: Tab) =>
-    router.replace(next === "tracker" ? pathname : `${pathname}?tab=${next}`, {
+    router.replace(next === "targets" ? pathname : `${pathname}?tab=${next}`, {
       scroll: false,
     });
 
@@ -80,7 +79,7 @@ function ReportsBody() {
           { label: "Reports" },
         ]}
         title="Reports"
-        description="How each salesperson is tracking, targets, account managers' books and contracts due for renewal."
+        description="Targets, account managers' books and contracts due for renewal. How each salesperson is tracking is on the Pipeline tracker."
       />
 
       {error && !data ? (
@@ -100,8 +99,7 @@ function ReportsBody() {
                   ? `${formatCount(kpis.year.wonCount)} deals · win rate ${formatPct(kpis.year.winRate)}`
                   : undefined
               }
-              onClick={() => setTab("tracker")}
-              active={tab === "tracker"}
+              href="/crm/pipeline-tracker"
             />
             <KpiCard
               label="Year to date vs target"
@@ -160,9 +158,6 @@ function ReportsBody() {
             </TabsList>
             {data ? (
               <>
-                <TabsContent value="tracker" className="pt-4">
-                  <TrackerTab data={data} />
-                </TabsContent>
                 <TabsContent value="targets" className="pt-4">
                   <TargetsTab data={data} />
                 </TabsContent>

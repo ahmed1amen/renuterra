@@ -139,7 +139,11 @@ Price engine ──▶ suggested collection and disposal fees for a quote line
 
 ## 6. Customers
 
-- **One record with Field Service:** the CRM edits the account and commercial side; Field Service reads it.
+- **One record with Field Service:** the platform is one ecosystem. Customers and service points live in one shared store (`src/features/customers`) that both apps read: a site added or edited in the CRM is the same site in Field Service, and Field Service's New customer opens the CRM form.
+- **Contracts to service lines** (`planServiceLines`): each contract line is one service line on its site, keyed by service point × service item.
+  - Signing or activating a contract updates the matching service line (quantity, frequency, days, window) or adds one, and puts it in service.
+  - Terminating, superseding (new version) or replacing it by a renewal stops it. A renewal hands its lines over without a gap.
+  - Field Service only schedules lines in service.
 - **Number:** `REN-CUST-000123`.
 - **Status:**
   - `active` or `passive`. Passive is set by hand ("Mark passive", managers), with a reason, and reversible.
@@ -158,7 +162,9 @@ Price engine ──▶ suggested collection and disposal fees for a quote line
 - **Billing entities:**
   - An alternative legal name, TRN and address used to invoice a service point; one default per customer.
   - The invoice identity is the service point's own billing entity, else the customer's default entity, else the customer itself.
-- **Detail page tabs:** Overview, Service points, Contacts, Billing entities, Opportunities, Quotes, Contracts, Cases.
+- **Detail page tabs:** Overview, Service points, Contacts, Billing entities, Opportunities, Quotes, Contracts, Cases. `?tab=` opens one.
+- **Add service point:** click the map to drop the pin (the customer's other sites show for context), or type coordinates.
+- **Service points page** (`/crm/service-points`): every site in the system on one map, with insight tiles (in service, no active service, needs a pin, visits this week, failed visits), a filtered list, and a hover card per site showing its details, its services, its orders (Field Service appointments) and a summary (contracted monthly value, contracts in force, open cases).
 
 ## 7. Customer service cases
 
@@ -186,7 +192,7 @@ None of these need invoices.
   - One row per salesperson per year: monthly MRR target and monthly SER target.
   - Yearly target = (MRR + SER) × 12. **Decision:** the old pages disagreed between this and MRR × 12 + SER.
   - Target vs actual compares this month's new MRR (won MRR deals, value / 12) and SER won with the monthly targets.
-- **Pipeline tracker:**
+- **Pipeline tracker** (its own page, `/crm/pipeline-tracker`):
   - One card per salesperson: leads, deals, quotes, active contracts, won value, open pipeline, win rate (green ≥ 60%, amber ≥ 30%), average deal, MRR and SER progress against target.
   - Expanded: stage funnel and monthly won trend for the year.
 - **Account managers (KAM):**

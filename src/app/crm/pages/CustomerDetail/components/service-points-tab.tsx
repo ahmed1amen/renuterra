@@ -3,7 +3,7 @@
 import { MapPin, MapPinCheck, MapPinX, Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
-import { EMIRATES, FieldError } from "@/app/crm/components";
+import { EMIRATES, FieldError, MapPinPicker } from "@/app/crm/components";
 import { EmptyState, Field, StatusPill } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -179,7 +179,11 @@ export function ServicePointsTab({
       </CardContent>
 
       {adding ? (
-        <AddServicePointDialog customer={customer} onOpenChange={setAdding} />
+        <AddServicePointDialog
+          customer={customer}
+          sites={servicePoints}
+          onOpenChange={setAdding}
+        />
       ) : null}
     </Card>
   );
@@ -187,9 +191,12 @@ export function ServicePointsTab({
 
 function AddServicePointDialog({
   customer,
+  sites,
   onOpenChange,
 }: {
   customer: Customer;
+  /** The customer's existing sites, shown on the pin map for context. */
+  sites: ServicePoint[];
   onOpenChange: (open: boolean) => void;
 }) {
   const id = useId();
@@ -230,14 +237,14 @@ function AddServicePointDialog({
       attributes: [],
     });
     toast.success(`${created.number} added`, {
-      description: `${created.name}. Field Service sees it as soon as it has services.`,
+      description: `${created.name}. It is the same site in Field Service.`,
     });
     onOpenChange(false);
   }
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Add service point</DialogTitle>
           <DialogDescription>
@@ -297,10 +304,20 @@ function AddServicePointDialog({
               />
             </Field>
           </div>
-          <Field
-            label="Map pin"
-            hint="Latitude, then longitude, in decimal degrees (e.g. 25.1385, 55.2301)."
-          >
+          <Field label="Map pin">
+            <MapPinPicker
+              value={
+                toNumber(lat) !== null && toNumber(lng) !== null
+                  ? { lat: Number(lat), lng: Number(lng) }
+                  : null
+              }
+              onChange={(at) => {
+                setLat(String(at.lat));
+                setLng(String(at.lng));
+              }}
+              context={sites.filter((sp) => !checkSiteLocation(sp.lat, sp.lng))}
+              invalid={Boolean(show("pin"))}
+            />
             <div className="grid grid-cols-2 gap-3">
               <Input
                 aria-label="Latitude"
