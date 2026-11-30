@@ -5,6 +5,9 @@ export {
   ChoiceChips,
   Columns,
   Field,
+  type LatLng,
+  OsmMap,
+  ServicePointMap,
 } from "@/components/shared";
 export {
   APPOINTMENT_STATUS,
@@ -72,7 +75,6 @@ export {
   VehicleMarker,
 } from "./map-markers";
 export { MonthCalendar } from "./month-calendar";
-export { type LatLng, OsmMap } from "./osm-map";
 export {
   describeProjection,
   formatDayKey,
@@ -125,7 +127,6 @@ export {
   routeColors,
 } from "./route-sidebar";
 export { RouteTimeline } from "./route-timeline";
-export { ServicePointMap } from "./service-point-map";
 export {
   LicenceBadge,
   needsRenewal,
