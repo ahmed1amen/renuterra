@@ -2,13 +2,17 @@ import {
   BarChart3,
   Boxes,
   Building2,
+  Calculator,
   CalendarCheck,
   CalendarRange,
   Clock,
   Database,
   FileSignature,
+  FileText,
   Gauge,
+  Handshake,
   HardHat,
+  Headset,
   Home,
   LayoutDashboard,
   ListChecks,
@@ -16,7 +20,9 @@ import {
   Palette,
   Radio,
   Route as RouteIcon,
+  ScrollText,
   Truck,
+  UserPlus,
   UserRoundSearch,
 } from "lucide-react";
 
@@ -180,6 +186,51 @@ export const APP_NAVS: AppNav[] = [
             exact: true,
           },
           { label: "Leads", href: "/sales/leads", icon: UserRoundSearch },
+        ],
+      },
+    ],
+  },
+  {
+    id: "crm",
+    label: "CRM",
+    basePath: "/crm",
+    action: { label: "New lead", icon: UserPlus, href: "/crm/leads?new=1" },
+    groups: [
+      {
+        label: "Sell",
+        items: [
+          {
+            label: "Dashboard",
+            href: "/crm",
+            icon: LayoutDashboard,
+            exact: true,
+          },
+          { label: "Leads", href: "/crm/leads", icon: UserRoundSearch },
+          {
+            label: "Opportunities",
+            href: "/crm/opportunities",
+            icon: Handshake,
+          },
+          { label: "Quotes", href: "/crm/quotes", icon: FileText },
+          { label: "Contracts", href: "/crm/contracts", icon: ScrollText },
+        ],
+      },
+      {
+        label: "Accounts",
+        items: [
+          { label: "Customers", href: "/crm/customers", icon: Building2 },
+          { label: "Cases", href: "/crm/cases", icon: Headset },
+        ],
+      },
+      {
+        label: "Insights",
+        items: [
+          { label: "Reports", href: "/crm/reports", icon: BarChart3 },
+          {
+            label: "Price engine",
+            href: "/crm/price-engine",
+            icon: Calculator,
+          },
         ],
       },
     ],
