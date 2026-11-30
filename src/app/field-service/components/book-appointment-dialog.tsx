@@ -4,7 +4,7 @@ import { CalendarPlus, OctagonAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { StreamTag } from "@/components/shared";
+import { ChoiceChips, Field, StreamTag } from "@/components/shared";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
@@ -46,7 +46,6 @@ import {
   WINDOW_LABEL,
 } from "./appointment-meta";
 import { FREQUENCY_LABEL } from "./customer-meta";
-import { ChoiceChips, Field } from "./form-field";
 import { formatCountUnit } from "./work-order-meta";
 
 const SERVICE_TYPES = (

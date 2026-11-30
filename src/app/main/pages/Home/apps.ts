@@ -34,8 +34,8 @@ export type AppCategory = {
 };
 
 /**
- * The app launcher registry. Everything except Field Service, Dashboard and
- * Styleguide is a dummy for now: cards exist so the home reflects the platform we're
+ * The app launcher registry. Everything except CRM, Sales, Field Service,
+ * Dashboard and Styleguide is a dummy for now: cards exist so the home reflects the platform we're
  * building, and clicking one says so.
  */
 export const APP_CATEGORIES: AppCategory[] = [
@@ -44,7 +44,7 @@ export const APP_CATEGORIES: AppCategory[] = [
     tone: "bg-info-bg text-info",
     label: "Customer engagement",
     apps: [
-      { id: "crm", name: "CRM", icon: Users, status: "beta" },
+      { id: "crm", name: "CRM", icon: Users, status: "beta", href: "/crm" },
       {
         id: "communications",
         name: "Communications",

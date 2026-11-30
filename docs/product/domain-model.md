@@ -68,23 +68,39 @@ This is the target shape for mock data in `src/mocks/`. It is simplified for a p
 
 ### Commercial
 
-- Current CRM mocks (`Lead`, `Deal`, `Contact`, `Activity`) are generic placeholders (e.g. lead status `new | contacted | qualified | unqualified`, deal stages `prospecting` to `won | lost` in USD). The enums below are the **target**.
-- **Lead status:** `new, contacted, qualified, proposal-sent, negotiation, nurture, unqualified, lost, junk`.
-- **Lead source:** `website, referral, cold-call, event, campaign, linkedin, other`.
-- **Lead rating:** `hot, warm, cold`.
-- **Opportunity stage:** `new, qualified, quoting, negotiation, won, lost`.
-- **Quote:**
+Built in the CRM app; the full rules are in [crm.md](./crm.md) and the types in `src/mocks/types.ts`.
+
+- **Lead:**
+  - Status: `new, contacted, qualified, proposal-sent, negotiation, nurture, unqualified, lost, junk`.
+  - Source: `website, referral, cold-call, event, campaign, public-relations, advertisement, linkedin, lead-generator, other`.
+  - Rating: `hot, warm, cold`. Score 0–100 (`leadScore`).
+  - Has `convertedOpportunityId`. **LeadInteraction**: `note, call, email, meeting, site-visit, next-action`.
+- **Opportunity** (`OPP-000123`):
+  - Stage `new, qualified, quoting, negotiation, won, lost`, derived from its quotes and contracts (`deriveStage`); only lost is set by hand, with a reason.
+  - Revenue type `mrr, yearly-subscription, ser, one-time`. Value is the annual contract value.
+  - Append-only notes and a next action.
+- **Quote** (`SQ-000123`):
   - Status: `draft, sent, approved, rejected, converted, cancelled`.
-  - Line fields: `serviceItemId, servicePointId, collectionFee + uom, disposalFee + uom, frequency, days[], quantity, moq, rebatePerTon, rentalCharge, ownership`. Collection is usually priced per count unit and disposal per kg/ton: which is why work orders carry both count and weight.
-- **Contract:**
-  - Status: `draft, active, signed, expired, terminated, superseded`.
-  - Fields: `startDate, endDate, revenueType, value`.
-  - Expiry rules: past `endDate` becomes `expired`; 30 days after that, if not renewed, it becomes `terminated`.
-- **Subscription** (contract line, scheduled):
+  - Lines (`PricedLine`): `serviceItemId, servicePointId, collectionFee + collectionUom, disposalFee + disposalUom, frequency, days[], visitsPerMonth, window, quantity, moq, rebatePerTon, rentalCharge, ownership`.
+  - Billing units: `unit, trip, kg, ton, litre, month`. Collection is usually priced per count unit and disposal per ton, which is why work orders carry both count and weight.
+- **Contract** (`SC-000123`, versions `-v2`, renewals `-R1`):
+  - Status: `draft, signed, active, expired, terminated, superseded, cancelled`.
+  - Lines copy the quote's, plus `active` and yearly caps.
+  - Expiry: past `endDate` it is `expired`; 30 days after that, with no renewal, `terminated` (`contractStatusOn`).
+  - Its active lines are what Field Service schedules as service lines.
+- **SupportCase** (`CASE-20260904-0001`):
+  - Type `service-request, complaint, sales-inquiry, billing-issue, other`.
+  - Status `open, in-progress, waiting-on-customer, resolved, closed`.
+  - Priority `low, normal, high, urgent`. Origin `phone, email, portal, in-person`.
+  - Comments are internal notes or customer replies. The response target is set by priority.
+- **SalesTarget**: per salesperson per year, monthly MRR and monthly SER targets.
+- **RateBook**: the price engine's assumptions (vehicles, container costs, zones, crew rates, gate fees, margin thresholds).
+- **Customer** (CRM fields on the shared record): `segment, creditControllerId, tradeLicence, billingEntities[] (one default), passiveReason`.
+- **Subscription** (contract line, scheduled) *(planned)*:
   - Links: `id, customerId, servicePointId, contractId, serviceItemId, containerIds`.
   - Schedule: `interval: { frequency: "daily" | "weekly" | "monthly" | "on-call", days: DayOfWeek[] }`, `window`, `nextTargetDate, nextWindowStart, nextWindowEnd, lastServicedAt`.
   - Status: `active | paused | frozen | cancelled`.
-- **Invoice**: `id, number, customerId, servicePointId?, month "YYYY-MM", lines, subtotal, vat, total, status: "draft" | "confirmed" | "sent" | "paid" | "overdue"`.
+- **Invoice** *(Invoicing app, planned)*: `id, number, customerId, servicePointId?, month "YYYY-MM", lines, subtotal, vat, total, status: "draft" | "confirmed" | "sent" | "paid" | "overdue"`.
 
 ### Operations
 

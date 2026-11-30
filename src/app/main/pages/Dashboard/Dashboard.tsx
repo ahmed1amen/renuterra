@@ -56,9 +56,14 @@ const ACTIVITY_ICONS: Record<ActivityType, LucideIcon> = {
 
 const LEAD_STATUS: Record<LeadStatus, { label: string; tone: StatusTone }> = {
   new: { label: "New", tone: "info" },
-  contacted: { label: "Contacted", tone: "warning" },
+  contacted: { label: "Contacted", tone: "info" },
   qualified: { label: "Qualified", tone: "success" },
+  "proposal-sent": { label: "Proposal sent", tone: "warning" },
+  negotiation: { label: "Negotiation", tone: "warning" },
+  nurture: { label: "Nurture", tone: "neutral" },
   unqualified: { label: "Unqualified", tone: "neutral" },
+  lost: { label: "Lost", tone: "destructive" },
+  junk: { label: "Junk", tone: "neutral" },
 };
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4];

@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { crmApi } from "../api";
 import { crmKeys } from "./query-keys";
 
-export function useLeads() {
+/** Raw fixtures; screens use the session-merged `useLeads`. */
+export function useLeadsQuery() {
   return useQuery({ queryKey: crmKeys.leads(), queryFn: crmApi.listLeads });
 }
 

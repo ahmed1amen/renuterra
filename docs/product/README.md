@@ -20,6 +20,7 @@ Both tracks share one domain model. A **contract line** in the CRM becomes a **s
 | [operations-flow.md](./operations-flow.md) | How operations run end to end: route setup, the daily generate → staff → confirm → execute cycle, capacity (truck limits, forecast vs actual, suggested fill rate), a customer request worked through, and where the driver app fits. With diagrams and a built-vs-planned table. |
 | [questions-for-operations.md](./questions-for-operations.md) | Open questions for the business team about the Route spec and the choices the prototype made, numbered for replies (Q1...). |
 | [specs/route-definition.md](./specs/route-definition.md) | The business's Route spec. The source of the goals and rules for routes, dispatch and capacity; cite its sections, but design the solution rather than copying it. |
+| [crm.md](./crm.md) | The CRM app: leads, opportunities, quotes, contracts, customers, cases, reports and the price engine. The rules (from the current CRM), the decisions taken where it was inconsistent, and open questions. |
 | [screens.md](./screens.md) | Module and screen map for Field Service and the CRM revamp, plus the UI patterns to copy. |
 | [industry-standards.md](./industry-standards.md) | UAE regulatory context and waste-industry operating standards that screens and data should reflect. |
 

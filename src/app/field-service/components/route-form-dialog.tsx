@@ -4,6 +4,7 @@ import { GitBranch, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Field } from "@/components/shared";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -37,7 +38,6 @@ import {
   type ServiceTypeCode,
   USERS,
 } from "@/mocks";
-import { Field } from "./form-field";
 import { logRouteEvent } from "./route-history";
 import {
   CodeChips,

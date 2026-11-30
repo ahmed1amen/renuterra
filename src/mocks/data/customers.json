@@ -41,7 +41,33 @@
         "isPrimary": false
       }
     ],
-    "number": "REN-CUST-000101"
+    "number": "REN-CUST-000101",
+    "segment": "Hospitality",
+    "creditControllerId": "usr_7",
+    "tradeLicence": "DED-780100",
+    "billingEntities": [
+      {
+        "id": "be_01",
+        "name": "Palm Crescent Hotels & Resorts LLC",
+        "trn": "100234567800003",
+        "address": "Crescent Rd, Palm Jumeirah, Dubai",
+        "email": "ap@palmcrescent.ae",
+        "phone": "+971 4 555 0109",
+        "isDefault": true,
+        "servicePointIds": ["sp_01", "sp_03"]
+      },
+      {
+        "id": "be_02",
+        "name": "Downtown Tower Hotel Management FZ-LLC",
+        "trn": "100555123400003",
+        "address": "Sheikh Mohammed bin Rashid Blvd, Downtown, Dubai",
+        "email": "finance@downtowntower.ae",
+        "phone": "+971 4 555 0190",
+        "isDefault": false,
+        "servicePointIds": ["sp_02"]
+      }
+    ],
+    "passiveReason": null
   },
   {
     "id": "cust_02",
@@ -77,7 +103,12 @@
         "isPrimary": false
       }
     ],
-    "number": "REN-CUST-000102"
+    "number": "REN-CUST-000102",
+    "segment": "Healthcare",
+    "creditControllerId": "usr_7",
+    "tradeLicence": "DED-780137",
+    "billingEntities": [],
+    "passiveReason": null
   },
   {
     "id": "cust_03",
@@ -121,7 +152,23 @@
         "isPrimary": false
       }
     ],
-    "number": "REN-CUST-000103"
+    "number": "REN-CUST-000103",
+    "segment": "Retail",
+    "creditControllerId": "usr_7",
+    "tradeLicence": "DED-780174",
+    "billingEntities": [
+      {
+        "id": "be_03",
+        "name": "Marina Gate Mall Owners Association",
+        "trn": "100778899100003",
+        "address": "Marina Gate, Dubai Marina, Dubai",
+        "email": "oa.finance@marinagate.ae",
+        "phone": "+971 4 555 0330",
+        "isDefault": true,
+        "servicePointIds": ["sp_06", "sp_07"]
+      }
+    ],
+    "passiveReason": null
   },
   {
     "id": "cust_04",
@@ -157,7 +204,12 @@
         "isPrimary": false
       }
     ],
-    "number": "REN-CUST-000104"
+    "number": "REN-CUST-000104",
+    "segment": "Commercial",
+    "creditControllerId": null,
+    "tradeLicence": "DED-780211",
+    "billingEntities": [],
+    "passiveReason": null
   },
   {
     "id": "cust_05",
@@ -193,7 +245,12 @@
         "isPrimary": false
       }
     ],
-    "number": "REN-CUST-000105"
+    "number": "REN-CUST-000105",
+    "segment": "Healthcare",
+    "creditControllerId": "usr_7",
+    "tradeLicence": "DED-780248",
+    "billingEntities": [],
+    "passiveReason": null
   },
   {
     "id": "cust_06",
@@ -221,7 +278,12 @@
         "isPrimary": true
       }
     ],
-    "number": "REN-CUST-000106"
+    "number": "REN-CUST-000106",
+    "segment": "Education",
+    "creditControllerId": null,
+    "tradeLicence": "DED-780285",
+    "billingEntities": [],
+    "passiveReason": null
   },
   {
     "id": "cust_07",
@@ -257,7 +319,12 @@
         "isPrimary": false
       }
     ],
-    "number": "REN-CUST-000107"
+    "number": "REN-CUST-000107",
+    "segment": "Industrial",
+    "creditControllerId": "usr_7",
+    "tradeLicence": "DED-780322",
+    "billingEntities": [],
+    "passiveReason": null
   },
   {
     "id": "cust_08",
@@ -285,7 +352,12 @@
         "isPrimary": true
       }
     ],
-    "number": "REN-CUST-000108"
+    "number": "REN-CUST-000108",
+    "segment": "Real Estate",
+    "creditControllerId": null,
+    "tradeLicence": "DED-780359",
+    "billingEntities": [],
+    "passiveReason": null
   },
   {
     "id": "cust_09",
@@ -321,7 +393,12 @@
         "isPrimary": false
       }
     ],
-    "number": "REN-CUST-000109"
+    "number": "REN-CUST-000109",
+    "segment": "Industrial",
+    "creditControllerId": null,
+    "tradeLicence": "DED-780396",
+    "billingEntities": [],
+    "passiveReason": null
   },
   {
     "id": "cust_10",
@@ -349,7 +426,12 @@
         "isPrimary": true
       }
     ],
-    "number": "REN-CUST-000110"
+    "number": "REN-CUST-000110",
+    "segment": "Oil & Gas",
+    "creditControllerId": null,
+    "tradeLicence": "DED-780433",
+    "billingEntities": [],
+    "passiveReason": null
   },
   {
     "id": "cust_11",
@@ -377,7 +459,12 @@
         "isPrimary": true
       }
     ],
-    "number": "REN-CUST-000111"
+    "number": "REN-CUST-000111",
+    "segment": "Hospitality",
+    "creditControllerId": null,
+    "tradeLicence": "DED-780470",
+    "billingEntities": [],
+    "passiveReason": "Outlet closed for renovation; service stopped in May."
   },
   {
     "id": "cust_12",
@@ -405,6 +492,77 @@
         "isPrimary": true
       }
     ],
-    "number": "REN-CUST-000112"
+    "number": "REN-CUST-000112",
+    "segment": "SME",
+    "creditControllerId": null,
+    "tradeLicence": "DED-780507",
+    "billingEntities": [],
+    "passiveReason": "Moved operations to Sharjah with another provider."
+  },
+  {
+    "id": "cust_13",
+    "name": "Al Noor Heritage Hotel",
+    "industry": "Hospitality",
+    "tier": "silver",
+    "status": "active",
+    "flags": ["new_customer"],
+    "kamId": "usr_1",
+    "emirate": "Dubai",
+    "address": "Al Fahidi St, Bur Dubai, Dubai",
+    "phone": "+971 4 555 0131",
+    "email": "reservations@alnoorheritage.ae",
+    "trn": "",
+    "paymentTerms": "30 Days",
+    "creditLimit": 0,
+    "createdAt": "2026-08-27T08:00:00Z",
+    "contacts": [
+      {
+        "name": "Fatima Al Zarooni",
+        "title": "General Manager",
+        "role": "decision-maker",
+        "email": "fatima@alnoorheritage.ae",
+        "phone": "+971 50 555 3103",
+        "isPrimary": true
+      }
+    ],
+    "number": "REN-CUST-000113",
+    "segment": "Hospitality",
+    "creditControllerId": null,
+    "tradeLicence": "",
+    "billingEntities": [],
+    "passiveReason": null
+  },
+  {
+    "id": "cust_14",
+    "name": "Creek Harbour Residences OA",
+    "industry": "Real Estate",
+    "tier": "gold",
+    "status": "active",
+    "flags": ["new_customer"],
+    "kamId": "usr_4",
+    "emirate": "Dubai",
+    "address": "Creek Harbour, Ras Al Khor, Dubai",
+    "phone": "+971 4 555 0141",
+    "email": "oa@creekharbourres.ae",
+    "trn": "",
+    "paymentTerms": "30 Days",
+    "creditLimit": 0,
+    "createdAt": "2026-08-27T08:00:00Z",
+    "contacts": [
+      {
+        "name": "Mariam Khoury",
+        "title": "Board Member",
+        "role": "decision-maker",
+        "email": "mariam.khoury@creekharbourres.ae",
+        "phone": "+971 52 555 3114",
+        "isPrimary": true
+      }
+    ],
+    "number": "REN-CUST-000114",
+    "segment": "Real Estate",
+    "creditControllerId": null,
+    "tradeLicence": "",
+    "billingEntities": [],
+    "passiveReason": null
   }
 ]

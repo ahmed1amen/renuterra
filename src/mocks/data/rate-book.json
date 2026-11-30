@@ -1,0 +1,253 @@
+{
+  "dieselPerLitre": 4.69,
+  "markup": 0.35,
+  "avgSpeedKmh": 25,
+  "tripFactor": 1.6,
+  "othersPerTrip": 10,
+  "hoursPerDay": 16,
+  "containerMaintenanceUplift": 0.2,
+  "vehicles": {
+    "compactor": {
+      "capex": 750000,
+      "lifeYears": 8,
+      "daysPerMonth": 30,
+      "maintenancePerYear": 100000,
+      "maintenanceDays": 30,
+      "litresPerKm": 0.45,
+      "kmPerHour": 18.25,
+      "othersPerYear": 10000,
+      "othersDays": 30
+    },
+    "skip-loader": {
+      "capex": 480000,
+      "lifeYears": 7,
+      "daysPerMonth": 26,
+      "maintenancePerYear": 80000,
+      "maintenanceDays": 26,
+      "litresPerKm": 0.4,
+      "kmPerHour": 25,
+      "othersPerYear": 4000,
+      "othersDays": 26
+    },
+    "hook-loader": {
+      "capex": 550000,
+      "lifeYears": 7,
+      "daysPerMonth": 26,
+      "maintenancePerYear": 90000,
+      "maintenanceDays": 26,
+      "litresPerKm": 0.4,
+      "kmPerHour": 25,
+      "othersPerYear": 4000,
+      "othersDays": 30
+    },
+    "tanker": {
+      "capex": 420000,
+      "lifeYears": 8,
+      "daysPerMonth": 26,
+      "maintenancePerYear": 70000,
+      "maintenanceDays": 26,
+      "litresPerKm": 0.42,
+      "kmPerHour": 25,
+      "othersPerYear": 6000,
+      "othersDays": 26
+    },
+    "box-truck": {
+      "capex": 220000,
+      "lifeYears": 7,
+      "daysPerMonth": 26,
+      "maintenancePerYear": 35000,
+      "maintenanceDays": 26,
+      "litresPerKm": 0.22,
+      "kmPerHour": 25,
+      "othersPerYear": 8000,
+      "othersDays": 26
+    }
+  },
+  "compactorCbmPerHour": {
+    "A": 28,
+    "B": 26,
+    "C": 24,
+    "D": 24
+  },
+  "crewPerTrip": {
+    "compactor": {
+      "A": 30.0,
+      "B": 36.0,
+      "C": 45.0
+    },
+    "skip-loader": {
+      "A": 28.8,
+      "B": 37.2,
+      "C": 44.4,
+      "D": 67.2
+    },
+    "hook-loader": {
+      "A": 34.8,
+      "B": 45.0,
+      "C": 57.6
+    },
+    "tanker": {
+      "A": 40.0,
+      "B": 48.0,
+      "C": 60.0
+    },
+    "box-truck": {
+      "A": 30.0,
+      "B": 36.0,
+      "C": 45.0,
+      "D": 60.0
+    }
+  },
+  "areaZones": {
+    "Al Qusais": "A",
+    "Al Nahda": "A",
+    "Rashidiya": "A",
+    "Deira": "A",
+    "Al Quoz": "A",
+    "Jafiliya": "A",
+    "Ras Al Khor": "A",
+    "Bur Dubai": "A",
+    "Garhoud": "A",
+    "International City": "A",
+    "Nad Al Sheba": "B",
+    "Khawaneej": "B",
+    "Mirdif": "B",
+    "Al Warqa": "B",
+    "Jaddaf": "B",
+    "Al Barsha": "B",
+    "Al Safa": "B",
+    "Business Bay": "B",
+    "Satwa": "B",
+    "Academic City": "B",
+    "Al Aweer": "B",
+    "Creek Harbour": "B",
+    "Warsan": "B",
+    "Dubai Hills": "B",
+    "Jumeirah": "B",
+    "Dubai Marina": "B",
+    "Jumeirah Village": "B",
+    "Downtown": "B",
+    "Dubai Silicon Oasis": "B",
+    "Jebel Ali": "C",
+    "Dubai Investments Park": "C",
+    "Dubai Industrial City": "C",
+    "Palm Jumeirah": "C",
+    "Al Qudra": "C",
+    "Dubai South": "C",
+    "Al Sajaa": "C",
+    "Al Jurf": "C",
+    "Al Bayara": "D"
+  },
+  "containers": [
+    {
+      "containerTypeId": "ct_bin_240",
+      "purchaseCost": 133,
+      "lifeMonths": 36,
+      "crewPerLift": 0.384,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_bin_660",
+      "purchaseCost": 520,
+      "lifeMonths": 36,
+      "crewPerLift": 1.15,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_bin_1100",
+      "purchaseCost": 850,
+      "lifeMonths": 36,
+      "crewPerLift": 1.92,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_med_240",
+      "purchaseCost": 210,
+      "lifeMonths": 36,
+      "crewPerLift": 0.5,
+      "othersPerLift": 0.4
+    },
+    {
+      "containerTypeId": "ct_skip_10",
+      "purchaseCost": 5800,
+      "lifeMonths": 60,
+      "crewPerLift": 0,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_skip_20",
+      "purchaseCost": 9500,
+      "lifeMonths": 60,
+      "crewPerLift": 0,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_roro_30",
+      "purchaseCost": 22000,
+      "lifeMonths": 60,
+      "crewPerLift": 0,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_roro_40",
+      "purchaseCost": 26000,
+      "lifeMonths": 60,
+      "crewPerLift": 0,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_comp_15",
+      "purchaseCost": 85000,
+      "lifeMonths": 96,
+      "crewPerLift": 0,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_comp_20",
+      "purchaseCost": 98000,
+      "lifeMonths": 96,
+      "crewPerLift": 0,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_tank_5000",
+      "purchaseCost": 14000,
+      "lifeMonths": 84,
+      "crewPerLift": 0,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_drum_200",
+      "purchaseCost": 95,
+      "lifeMonths": null,
+      "crewPerLift": 0,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_sharps_20",
+      "purchaseCost": 9,
+      "lifeMonths": null,
+      "crewPerLift": 0,
+      "othersPerLift": 0
+    },
+    {
+      "containerTypeId": "ct_bag_med",
+      "purchaseCost": 1.5,
+      "lifeMonths": null,
+      "crewPerLift": 0,
+      "othersPerLift": 0
+    }
+  ],
+  "disposalPerTon": {
+    "general": 100,
+    "recyclable": 0,
+    "food": 80,
+    "cd": 40,
+    "hazardous": 650,
+    "medical": 1800
+  },
+  "marginThresholds": {
+    "good": 0.25,
+    "warn": 0.1
+  }
+}

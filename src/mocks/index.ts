@@ -7,16 +7,23 @@
  */
 export { ACTIVITIES } from "./activities";
 export { APPOINTMENTS } from "./appointments";
+export { SUPPORT_CASES } from "./cases";
 export { CONTACTS } from "./contacts";
 export { CONTAINER_TYPES } from "./container-types";
 export { CONTAINERS } from "./containers";
+export { CONTRACTS } from "./contracts";
 export { CUSTOMERS, findCustomer } from "./customers";
 export { DEAL_STAGES, DEALS } from "./deals";
+export { LEAD_INTERACTIONS } from "./lead-interactions";
 export { LEADS } from "./leads";
 export { MOCK_NOW, mockFetch } from "./mock-fetch";
+export { OPPORTUNITIES } from "./opportunities";
 export { OPS_MASTERS } from "./ops-masters";
+export { QUOTES } from "./quotes";
+export { RATE_BOOK } from "./rate-book";
 export { ROUTE_INSTANCES } from "./route-instances";
 export { ROUTE_ASSIGNMENTS, ROUTES } from "./routes";
+export { SALES_TARGETS } from "./sales-targets";
 export {
   DEFAULT_MOCK_SCENARIO,
   isMockScenario,

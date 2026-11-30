@@ -1,4 +1,12 @@
 export {
+  BarList,
+  BulletColumns,
+  type BulletRow,
+  ChoiceChips,
+  Columns,
+  Field,
+} from "@/components/shared";
+export {
   APPOINTMENT_STATUS,
   APPOINTMENT_STATUS_ORDER,
   APPOINTMENT_TYPE,
@@ -50,7 +58,6 @@ export {
   slotLabel,
   withoutSlotFlags,
 } from "./dispatch-meta";
-export { ChoiceChips, Field } from "./form-field";
 export { flagChips, InstanceFlagChips } from "./instance-flags";
 export {
   DepotIcon,
@@ -72,12 +79,6 @@ export {
   ProjectedVisitsTable,
   ProjectionBadge,
 } from "./projected-visits";
-export {
-  BarList,
-  BulletColumns,
-  type BulletRow,
-  Columns,
-} from "./report-charts";
 export { RouteFormDialog } from "./route-form-dialog";
 export {
   logRouteEvent,
