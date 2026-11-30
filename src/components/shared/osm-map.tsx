@@ -92,9 +92,15 @@ export function OsmMap({
   zoom: initialZoom = 11,
   className,
   children,
+  onMapClick,
 }: {
   /** Starting centre. Panning takes over from here; remount to reset it. */
   center: LatLng;
+  /**
+   * A press on the map that didn't pan (pins and controls excluded), with the
+   * coordinate under it: what a "drop a pin" picker listens to.
+   */
+  onMapClick?: (at: LatLng) => void;
   /** Starting zoom, 3–18. */
   zoom?: number;
   className?: string;
@@ -111,6 +117,8 @@ export function OsmMap({
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [view, setView] = useState<View>({ center, zoom: initialZoom });
   const drag = useRef<Point | null>(null);
+  /** Where the current press started, to tell a click from a pan. */
+  const press = useRef<Point | null>(null);
 
   const tileZoom = clampZoom(Math.round(view.zoom));
 
@@ -221,6 +229,7 @@ export function OsmMap({
     // their click, so a press on one never starts a pan.
     if ((e.target as HTMLElement).closest("button")) return;
     drag.current = { x: e.clientX, y: e.clientY };
+    press.current = { x: e.clientX, y: e.clientY };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -241,6 +250,22 @@ export function OsmMap({
   const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     drag.current = null;
     e.currentTarget.releasePointerCapture(e.pointerId);
+    const start = press.current;
+    press.current = null;
+    if (!start || !onMapClick || e.type === "pointercancel") return;
+    // Moved more than a few pixels: that was a pan, not a click.
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const origin = project(view.center, view.zoom);
+    onMapClick(
+      unproject(
+        {
+          x: origin.x + (e.clientX - rect.left - size.width / 2),
+          y: origin.y + (e.clientY - rect.top - size.height / 2),
+        },
+        view.zoom,
+      ),
+    );
   };
 
   const screenCentre = { x: size.width / 2, y: size.height / 2 };

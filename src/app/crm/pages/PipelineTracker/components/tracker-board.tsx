@@ -3,7 +3,17 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Meter, STAGE, UserChip, winRateClass } from "@/app/crm/components";
+import {
+  Meter,
+  REPS,
+  type ReportData,
+  STAGE,
+  THIS_YEAR,
+  thousands,
+  UserChip,
+  winRateClass,
+  YEAR_OPTIONS,
+} from "@/app/crm/components";
 import {
   formatAed,
   formatAedShort,
@@ -34,8 +44,6 @@ import {
 } from "@/features/crm";
 import { cn } from "@/lib/utils";
 import type { User } from "@/mocks";
-import type { ReportData } from "../hooks";
-import { REPS, THIS_YEAR, thousands, YEAR_OPTIONS } from "./report-ui";
 
 const PERIODS = (Object.keys(PERIOD_LABEL) as Period[]).map((id) => ({
   id,
@@ -57,7 +65,7 @@ type RepRow = {
  * open pipeline and active contracts are as of today; MRR and SER progress
  * is this month against the monthly targets.
  */
-export function TrackerTab({ data }: { data: ReportData }) {
+export function TrackerBoard({ data }: { data: ReportData }) {
   const [period, setPeriod] = useState<Period>("year");
   const [expanded, setExpanded] = useState<string | null>(null);
 

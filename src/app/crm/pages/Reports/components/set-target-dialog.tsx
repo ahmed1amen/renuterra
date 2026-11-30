@@ -3,6 +3,7 @@
 import { Target } from "lucide-react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
+import { REPS, YEAR_OPTIONS } from "@/app/crm/components";
 import { formatAed } from "@/app/crm/utils";
 import { ChoiceChips, Field } from "@/components/shared";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { setSalesTarget, yearlyTarget } from "@/features/crm";
 import type { SalesTarget } from "@/mocks";
-import { REPS, YEAR_OPTIONS } from "./report-ui";
 
 const REP_OPTIONS: ComboboxOption[] = REPS.map((u) => ({
   value: u.id,

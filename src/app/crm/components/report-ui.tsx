@@ -1,7 +1,7 @@
 "use client";
 
-import { SALES_USERS } from "@/app/crm/components";
 import { TODAY } from "@/features/crm";
+import { SALES_USERS } from "./lookups";
 
 /** Salespeople who carry targets and get a tracker card. */
 export const REPS = SALES_USERS.filter((u) => u.role === "sales");

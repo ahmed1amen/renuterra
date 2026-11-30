@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { useCrmLookups } from "@/app/crm/components";
 import type { PipelineDeal } from "@/features/crm";
 import {
   pipelineDeals,
@@ -22,6 +21,7 @@ import type {
   SalesTarget,
   SupportCase,
 } from "@/mocks";
+import { useCrmLookups } from "./lookups";
 
 export type ReportData = {
   deals: PipelineDeal[];

@@ -10,7 +10,8 @@ import {
   Star,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import {
   CustomerFlags,
   CustomerFormDialog,
@@ -63,17 +64,30 @@ import {
   ServicePointsTab,
 } from "./components";
 
-type Tab =
-  | "overview"
-  | "service-points"
-  | "contacts"
-  | "billing"
-  | "opportunities"
-  | "quotes"
-  | "contracts"
-  | "cases";
+const TABS = [
+  "overview",
+  "service-points",
+  "contacts",
+  "billing",
+  "opportunities",
+  "quotes",
+  "contracts",
+  "cases",
+] as const;
+type Tab = (typeof TABS)[number];
+const isTab = (value: string | null): value is Tab =>
+  TABS.includes(value as Tab);
 
+// `useSearchParams` needs a Suspense boundary for the route to prerender.
 export default function CustomerDetail({ id }: { id: string }) {
+  return (
+    <Suspense fallback={<DetailSkeleton label="Loading customer" />}>
+      <CustomerDetailBody id={id} />
+    </Suspense>
+  );
+}
+
+function CustomerDetailBody({ id }: { id: string }) {
   const customers = useCrmCustomers();
   const customer = customers.data?.find((c) => c.id === id);
 
@@ -118,7 +132,11 @@ function Detail({ customer }: { customer: Customer }) {
   const quotes = useQuotes();
   const cases = useCases();
   const items = useCrmServiceItems();
-  const [tab, setTab] = useState<Tab>("overview");
+  // `?tab=service-points` opens a tab, so other screens can link into it.
+  const requested = useSearchParams().get("tab");
+  const [tab, setTab] = useState<Tab>(
+    isTab(requested) ? requested : "overview",
+  );
   const [editing, setEditing] = useState(false);
   const [passiveOpen, setPassiveOpen] = useState(false);
 
