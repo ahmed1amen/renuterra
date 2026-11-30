@@ -3,14 +3,48 @@
  * When the real API lands these should move to `src/api/Api/<resource>/`.
  */
 
+export type UserRole =
+  | "sales"
+  | "manager"
+  | "customer-service"
+  | "credit-control"
+  | "operations";
+
 export type User = {
   id: string;
   name: string;
   initials: string;
+  /** What the person does; drives owner, KAM and assignee pickers. */
+  role?: UserRole;
 };
 
-export type LeadStatus = "new" | "contacted" | "qualified" | "unqualified";
-export type LeadSource = "web" | "referral" | "event" | "outbound";
+/** Lead lifecycle (docs/product/crm.md section 2). */
+export type LeadStatus =
+  | "new"
+  | "contacted"
+  | "qualified"
+  | "proposal-sent"
+  | "negotiation"
+  | "nurture"
+  | "unqualified"
+  | "lost"
+  | "junk";
+
+export type LeadSource =
+  | "website"
+  | "referral"
+  | "cold-call"
+  | "event"
+  | "campaign"
+  | "public-relations"
+  | "advertisement"
+  | "linkedin"
+  | "lead-generator"
+  | "other";
+
+export type Rating = "hot" | "warm" | "cold";
+export type Level = "low" | "medium" | "high";
+export type CompanySize = "1-10" | "10-50" | "50-200" | "200+" | "1000+";
 
 export type Lead = {
   id: string;
@@ -22,12 +56,49 @@ export type Lead = {
   phone: string;
   status: LeadStatus;
   source: LeadSource;
-  /** 0–100 fit score. */
+  /** 0–100 fit score; `leadScore` fills it when nobody entered one. */
   score: number;
   ownerId: string;
   createdAt: string;
   lastActivityAt: string;
   notes?: string;
+  industry: string;
+  companySize: CompanySize | null;
+  emirate: Emirate;
+  area: string;
+  rating: Rating;
+  budget: Level | null;
+  urgency: Level | null;
+  /** Waste streams the prospect asked about. */
+  streams: WasteStreamId[];
+  /** What they want, in their words: "Daily bin collection for 3 hotels". */
+  interest: string;
+  /** AED per year. */
+  estimatedValue: number | null;
+  /** Import batch, e.g. `CRO-2026-W35-GD`. */
+  batchCode: string | null;
+  campaign: string | null;
+  convertedOpportunityId: string | null;
+};
+
+export type LeadInteractionType =
+  | "note"
+  | "call"
+  | "email"
+  | "meeting"
+  | "site-visit"
+  | "next-action";
+
+export type LeadInteraction = {
+  id: string;
+  leadId: string;
+  type: LeadInteractionType;
+  summary: string;
+  details?: string;
+  nextAction?: string;
+  nextActionDate?: string;
+  byId: string;
+  at: string;
 };
 
 export type Contact = {
@@ -180,6 +251,42 @@ export type Customer = {
   creditLimit: number;
   contacts: CustomerContact[];
   createdAt: string;
+  /** CRM account fields; Field Service ignores them. */
+  segment?: CustomerSegment;
+  /** Who chases payment (a `User` with the credit-control role). */
+  creditControllerId?: string | null;
+  tradeLicence?: string;
+  website?: string;
+  billingEntities?: BillingEntity[];
+  /** Why the account was made passive, when it is. */
+  passiveReason?: string | null;
+};
+
+export type CustomerSegment =
+  | "Commercial"
+  | "Industrial"
+  | "Hospitality"
+  | "Healthcare"
+  | "Retail"
+  | "Education"
+  | "Government"
+  | "Enterprise"
+  | "SME"
+  | "Residential"
+  | "Real Estate"
+  | "Oil & Gas";
+
+/** Alternative legal identity used to invoice one or more service points. */
+export type BillingEntity = {
+  id: string;
+  name: string;
+  trn: string;
+  address: string;
+  email: string;
+  phone: string;
+  isDefault: boolean;
+  /** Service points invoiced under this identity. */
+  servicePointIds: string[];
 };
 
 /**
@@ -910,3 +1017,321 @@ export type InstanceFlag =
   | { kind: "substitute"; slot: string; source: StaffingSource }
   /** An assigned truck or person was skipped: they fail an eligibility check (R4, R5). */
   | { kind: "ineligible"; slot: string; assetId: string; reason: string };
+
+// ---------------------------------------------------------------------------
+// CRM: price engine rate book. Cost-plus pricing per service item, explained
+// by its container type. See docs/product/crm.md (Price engine).
+// ---------------------------------------------------------------------------
+
+/** Price zone of an area: drives crew cost per trip and compactor throughput. */
+export type PriceZone = "A" | "B" | "C" | "D";
+
+/** Running cost of one vehicle class, turned into an AED per hour rate. */
+export type VehicleCostSpec = {
+  /** Purchase price, AED. */
+  capex: number;
+  lifeYears: number;
+  /** Working days per month the capex is spread over. */
+  daysPerMonth: number;
+  /** AED per year. */
+  maintenancePerYear: number;
+  maintenanceDays: number;
+  litresPerKm: number;
+  /** Average km driven per working hour (fuel basis). */
+  kmPerHour: number;
+  /** Insurance, registration, permits: AED per year. */
+  othersPerYear: number;
+  othersDays: number;
+};
+
+/**
+ * What a container type costs us. Tracked containers (bins, skips, RORO,
+ * compactors, tanks) depreciate over their life; consumables (bags, sharps
+ * boxes, drums) are charged per unit left behind.
+ */
+export type ContainerCostProfile = {
+  containerTypeId: string;
+  /** Purchase price of one container, AED (tracked) or one unit (consumable). */
+  purchaseCost: number;
+  /** Depreciation life in months; `null` for consumables. */
+  lifeMonths: number | null;
+  /** Crew cost per lift, AED (bins emptied on site). */
+  crewPerLift: number;
+  /** Liners and sundries per lift, AED. */
+  othersPerLift: number;
+};
+
+export type RateBook = {
+  dieselPerLitre: number;
+  /** Cost-plus markup, 0.35 = +35%. */
+  markup: number;
+  avgSpeedKmh: number;
+  /** Distance multiplier for the return leg and positioning. */
+  tripFactor: number;
+  /** Flat sundries per trip, AED. */
+  othersPerTrip: number;
+  hoursPerDay: number;
+  /** Maintenance uplift on container capex, 0.2 = +20%. */
+  containerMaintenanceUplift: number;
+  vehicles: Record<VehicleClass, VehicleCostSpec>;
+  /** Compactor throughput, CBM collected per hour, by zone. */
+  compactorCbmPerHour: Record<PriceZone, number>;
+  /** Crew cost per trip or visit, AED, by vehicle class and zone. */
+  crewPerTrip: Record<VehicleClass, Partial<Record<PriceZone, number>>>;
+  /** Area name → price zone. */
+  areaZones: Record<string, PriceZone>;
+  containers: ContainerCostProfile[];
+  /** Gate fee at the disposal or treatment site, AED per ton, by stream. */
+  disposalPerTon: Record<WasteStreamId, number>;
+  /** Margin on price at or above which a price is healthy / acceptable. */
+  marginThresholds: { good: number; warn: number };
+};
+
+// ---------------------------------------------------------------------------
+// CRM: opportunities, quotes, contracts, cases and targets.
+// Rules: docs/product/crm.md and src/features/crm/.
+// ---------------------------------------------------------------------------
+
+export type OpportunityStage =
+  | "new"
+  | "qualified"
+  | "quoting"
+  | "negotiation"
+  | "won"
+  | "lost";
+
+/** How a deal's value turns into revenue. */
+export type RevenueType = "mrr" | "yearly-subscription" | "ser" | "one-time";
+
+export type OpportunityType =
+  | "new-business"
+  | "additional-business"
+  | "renewal";
+
+export type NextActionType =
+  | "call"
+  | "email"
+  | "meeting"
+  | "site-visit"
+  | "follow-up-email"
+  | "demo";
+
+export type NextAction = { type: NextActionType; dueOn: string };
+
+/** Append-only note: never edited, only added. */
+export type StampedNote = { at: string; byId: string; text: string };
+
+export type Opportunity = {
+  id: string;
+  /** Human-facing number, e.g. `OPP-000101`. */
+  number: string;
+  name: string;
+  /** `null` while the account is still a prospect. */
+  customerId: string | null;
+  /** Prospect account name when there is no customer yet. */
+  accountName: string;
+  contactName: string;
+  leadId: string | null;
+  ownerId: string;
+  /**
+   * Stored stage. What screens show is `deriveStage`, which also looks at the
+   * deal's quotes and contracts; only `lost` is set by hand.
+   */
+  stage: OpportunityStage;
+  /** 0–100. */
+  probability: number;
+  /** AED, annual contract value. */
+  value: number;
+  revenueType: RevenueType;
+  opportunityType: OpportunityType | null;
+  rating: Rating;
+  urgency: Level;
+  expectedCloseDate: string;
+  nextAction: NextAction | null;
+  lossReason: string | null;
+  wonAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  notes: StampedNote[];
+};
+
+export type QuoteStatus =
+  | "draft"
+  | "sent"
+  | "approved"
+  | "rejected"
+  | "converted"
+  | "cancelled";
+
+/** What the customer pays per on a contract line. */
+export type BillingUom = "unit" | "trip" | "kg" | "ton" | "litre" | "month";
+
+export type ContainerOwnershipTerm =
+  | "renuterra"
+  | "customer"
+  | "supplier"
+  | "none";
+
+export type PaymentTerms =
+  | "Immediate"
+  | "7 Days"
+  | "15 Days"
+  | "30 Days"
+  | "45 Days"
+  | "60 Days"
+  | "90 Days";
+
+/** One service item at one service point, priced. */
+export type PricedLine = {
+  id: string;
+  servicePointId: string;
+  serviceItemId: string;
+  /** AED per `collectionUom`. */
+  collectionFee: number;
+  collectionUom: BillingUom;
+  /** AED per `disposalUom`. */
+  disposalFee: number;
+  disposalUom: BillingUom;
+  frequency: ServiceFrequency;
+  /** Weekly lines: the collection days. */
+  days: DayOfWeek[];
+  /** Monthly lines: visits per month (1–30). */
+  visitsPerMonth: number;
+  window: ArrivalWindow;
+  /** Units per visit, in the service item's count unit. */
+  quantity: number;
+  /** Minimum billable quantity per month, per fee. */
+  moq: number;
+  /** AED per ton credited back (recyclables). */
+  rebatePerTon: number;
+  /** AED per month. */
+  rentalCharge: number;
+  ownership: ContainerOwnershipTerm;
+};
+
+export type Quote = {
+  id: string;
+  /** `SQ-000123`. */
+  number: string;
+  opportunityId: string | null;
+  customerId: string | null;
+  /** Prospect name when there is no customer yet. */
+  accountName: string;
+  /** Attention line. */
+  contactName: string;
+  ownerId: string;
+  /** Issuing company. */
+  entity: EntityCode;
+  status: QuoteStatus;
+  validUntil: string;
+  paymentTerms: PaymentTerms;
+  revenueType: RevenueType;
+  /** Fixed fee for yearly subscriptions and lump-sum (SER) deals, AED. */
+  yearlyFee: number | null;
+  lines: PricedLine[];
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ContractStatus =
+  | "draft"
+  | "signed"
+  | "active"
+  | "expired"
+  | "terminated"
+  | "superseded"
+  | "cancelled";
+
+export type ContractLine = PricedLine & {
+  active: boolean;
+  /** Yearly subscription caps, tracking only. */
+  collectionCap: number | null;
+  disposalCap: number | null;
+};
+
+export type Contract = {
+  id: string;
+  /** `SC-000123`, `SC-000123-v2`, `SC-000123-R1`. */
+  number: string;
+  quoteId: string | null;
+  opportunityId: string | null;
+  customerId: string;
+  /** Salesperson. */
+  ownerId: string;
+  entity: EntityCode;
+  status: ContractStatus;
+  startDate: string;
+  endDate: string;
+  /** AED, from the lines when created. */
+  value: number;
+  revenueType: RevenueType;
+  yearlyFee: number | null;
+  paymentTerms: PaymentTerms;
+  lines: ContractLine[];
+  version: number;
+  /** First contract of an amendment family. */
+  parentContractId: string | null;
+  renewedFromId: string | null;
+  noRenewal: { reason: string; at: string; byId: string } | null;
+  signedAt: string | null;
+  terminatedAt: string | null;
+  createdAt: string;
+  notes: string;
+};
+
+export type CaseType =
+  | "service-request"
+  | "complaint"
+  | "sales-inquiry"
+  | "billing-issue"
+  | "other";
+
+export type CaseStatus =
+  | "open"
+  | "in-progress"
+  | "waiting-on-customer"
+  | "resolved"
+  | "closed";
+
+export type CasePriority = "low" | "normal" | "high" | "urgent";
+export type CaseOrigin = "phone" | "email" | "portal" | "in-person";
+
+export type CaseComment = {
+  id: string;
+  byId: string;
+  text: string;
+  at: string;
+  /** A reply from the customer, not an internal note. */
+  customerReply: boolean;
+};
+
+export type SupportCase = {
+  id: string;
+  /** `CASE-20260904-0001`. */
+  number: string;
+  customerId: string | null;
+  servicePointId: string | null;
+  callerName: string;
+  callerPhone: string;
+  subject: string;
+  description: string;
+  type: CaseType;
+  status: CaseStatus;
+  priority: CasePriority;
+  origin: CaseOrigin;
+  assigneeId: string | null;
+  resolutionNotes: string;
+  comments: CaseComment[];
+  createdAt: string;
+  updatedAt: string;
+  resolvedAt: string | null;
+};
+
+/** One salesperson's targets for one year, in AED per month. */
+export type SalesTarget = {
+  userId: string;
+  year: number;
+  mrrMonthly: number;
+  serMonthly: number;
+};

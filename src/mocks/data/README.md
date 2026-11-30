@@ -21,6 +21,13 @@ render — edit them freely, no code changes needed.
 | `vehicles.json` | `Vehicle[]` | `useVehicles()` — trucks by class with payload |
 | `shifts.json` | `Shift[]` | `useShifts()` — each service pro's availability per day (day, night, on call, training, leave) |
 | `shift-templates.json` | `ShiftTemplate[]` | `useShiftTemplates()` — reusable shift windows; pros' default schedules point at them |
+| `lead-interactions.json` | `LeadInteraction[]` | `useLeadInteractions()`: calls, meetings, site visits and next actions logged on leads |
+| `opportunities.json` | `Opportunity[]` | `useOpportunities()`: CRM deals; the stage shown is derived from their quotes and contracts |
+| `quotes.json` | `Quote[]` | `useQuotes()`: priced lines (service item × service point) |
+| `contracts.json` | `Contract[]` | `useContracts()`: contract lines mirror the service lines in `service-points.json` |
+| `cases.json` | `SupportCase[]` | `useCases()`: customer service cases with comments |
+| `sales-targets.json` | `SalesTarget[]` | `useSalesTargets()`: monthly MRR and SER targets per salesperson per year |
+| `rate-book.json` | `RateBook` | `useRateBook()`: price engine assumptions (vehicles, containers, zones, gate fees) |
 | `appointments.json` | `Appointment[]` | `useAppointments()`, `useAppointment(id)` — visits around `MOCK_NOW` with their work orders, merged with session bookings/edits |
 
 ## Adding a dataset

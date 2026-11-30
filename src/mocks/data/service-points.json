@@ -980,5 +980,37 @@
     "status": "inactive",
     "attributes": [],
     "serviceLines": []
+  },
+  {
+    "id": "sp_21",
+    "number": "REN-SP-000321",
+    "customerId": "cust_13",
+    "name": "Al Noor Heritage Hotel - Bur Dubai Hotel",
+    "location": "Bur Dubai Hotel",
+    "address": "Al Fahidi St, Bur Dubai, Dubai",
+    "emirate": "Dubai",
+    "area": "Bur Dubai",
+    "lat": 25.2637,
+    "lng": 55.2972,
+    "status": "active",
+    "accessNotes": "",
+    "attributes": [],
+    "serviceLines": []
+  },
+  {
+    "id": "sp_22",
+    "number": "REN-SP-000322",
+    "customerId": "cust_14",
+    "name": "Creek Harbour Residences OA - Towers 1-3",
+    "location": "Towers 1-3",
+    "address": "Creek Harbour, Ras Al Khor, Dubai",
+    "emirate": "Dubai",
+    "area": "Creek Harbour",
+    "lat": 25.1986,
+    "lng": 55.3489,
+    "status": "active",
+    "accessNotes": "",
+    "attributes": [],
+    "serviceLines": []
   }
 ]

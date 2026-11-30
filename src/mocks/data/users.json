@@ -2,16 +2,43 @@
   {
     "id": "usr_1",
     "name": "Priya Natarajan",
-    "initials": "PN"
+    "initials": "PN",
+    "role": "sales"
   },
   {
     "id": "usr_2",
     "name": "Marcus Oyelaran",
-    "initials": "MO"
+    "initials": "MO",
+    "role": "sales"
   },
   {
     "id": "usr_3",
     "name": "Elena Sørensen",
-    "initials": "ES"
+    "initials": "ES",
+    "role": "sales"
+  },
+  {
+    "id": "usr_4",
+    "name": "Yousef Karim",
+    "initials": "YK",
+    "role": "sales"
+  },
+  {
+    "id": "usr_5",
+    "name": "Layla Mansour",
+    "initials": "LM",
+    "role": "manager"
+  },
+  {
+    "id": "usr_6",
+    "name": "Rania Saleh",
+    "initials": "RS",
+    "role": "customer-service"
+  },
+  {
+    "id": "usr_7",
+    "name": "Nadia Farouk",
+    "initials": "NF",
+    "role": "credit-control"
   }
 ]

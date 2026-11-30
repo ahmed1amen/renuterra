@@ -1,0 +1,97 @@
+[
+  {
+    "id": "li_01",
+    "leadId": "lead_02",
+    "type": "call",
+    "summary": "Intro call: they run 3 shifts, food waste peaks at night.",
+    "details": "Needs a quote for daily 240L food bins plus general.",
+    "nextAction": "Send sample contract and food waste SOP",
+    "nextActionDate": "2026-09-05",
+    "byId": "usr_2",
+    "at": "2026-08-27T10:30:00Z"
+  },
+  {
+    "id": "li_02",
+    "leadId": "lead_02",
+    "type": "email",
+    "summary": "Sent food waste SOP and reference from a hotel client.",
+    "byId": "usr_2",
+    "at": "2026-09-02T10:30:00Z"
+  },
+  {
+    "id": "li_03",
+    "leadId": "lead_03",
+    "type": "meeting",
+    "summary": "Met GM at Hospitality Expo stand.",
+    "details": "120 rooms, two restaurants. Current provider misses Friday pickups.",
+    "byId": "usr_1",
+    "at": "2026-08-14T10:30:00Z"
+  },
+  {
+    "id": "li_04",
+    "leadId": "lead_03",
+    "type": "site-visit",
+    "summary": "Walked the service yard and loading bay.",
+    "details": "5 x 1100L daily, 6 x 240L food bins MWF.",
+    "byId": "usr_1",
+    "at": "2026-08-20T10:30:00Z"
+  },
+  {
+    "id": "li_05",
+    "leadId": "lead_08",
+    "type": "next-action",
+    "summary": "Proposal sent; chase decision.",
+    "nextAction": "Call Lina about the board vote",
+    "nextActionDate": "2026-09-06",
+    "byId": "usr_1",
+    "at": "2026-08-30T10:30:00Z"
+  },
+  {
+    "id": "li_06",
+    "leadId": "lead_10",
+    "type": "call",
+    "summary": "Discussed pump-out frequency for bilge oil.",
+    "details": "Monthly 2,000 L, plus 4 bins at the jetty.",
+    "nextAction": "Price the tanker visit",
+    "nextActionDate": "2026-09-03",
+    "byId": "usr_2",
+    "at": "2026-09-01T10:30:00Z"
+  },
+  {
+    "id": "li_07",
+    "leadId": "lead_04",
+    "type": "email",
+    "summary": "Shared e-waste certificate sample.",
+    "byId": "usr_4",
+    "at": "2026-08-29T10:30:00Z"
+  },
+  {
+    "id": "li_08",
+    "leadId": "lead_15",
+    "type": "call",
+    "summary": "Festival dates confirmed for November.",
+    "details": "Wants skips on site from day -2 to day +1.",
+    "nextAction": "Send event package",
+    "nextActionDate": "2026-09-07",
+    "byId": "usr_1",
+    "at": "2026-09-03T10:30:00Z"
+  },
+  {
+    "id": "li_09",
+    "leadId": "lead_06",
+    "type": "note",
+    "summary": "Parked until Q4 budget cycle.",
+    "nextAction": "Re-engage in October",
+    "nextActionDate": "2026-10-04",
+    "byId": "usr_3",
+    "at": "2026-08-15T10:30:00Z"
+  },
+  {
+    "id": "li_10",
+    "leadId": "lead_14",
+    "type": "meeting",
+    "summary": "Presented night collection plan to the OA board.",
+    "byId": "usr_4",
+    "at": "2026-08-17T10:30:00Z"
+  }
+]

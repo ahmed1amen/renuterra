@@ -1,0 +1,50 @@
+[
+  {
+    "userId": "usr_1",
+    "year": 2025,
+    "mrrMonthly": 38250,
+    "serMonthly": 6800
+  },
+  {
+    "userId": "usr_2",
+    "year": 2025,
+    "mrrMonthly": 29750,
+    "serMonthly": 5100
+  },
+  {
+    "userId": "usr_3",
+    "year": 2025,
+    "mrrMonthly": 25500,
+    "serMonthly": 4250
+  },
+  {
+    "userId": "usr_4",
+    "year": 2025,
+    "mrrMonthly": 21250,
+    "serMonthly": 4250
+  },
+  {
+    "userId": "usr_1",
+    "year": 2026,
+    "mrrMonthly": 45000,
+    "serMonthly": 8000
+  },
+  {
+    "userId": "usr_2",
+    "year": 2026,
+    "mrrMonthly": 35000,
+    "serMonthly": 6000
+  },
+  {
+    "userId": "usr_3",
+    "year": 2026,
+    "mrrMonthly": 30000,
+    "serMonthly": 5000
+  },
+  {
+    "userId": "usr_4",
+    "year": 2026,
+    "mrrMonthly": 25000,
+    "serMonthly": 5000
+  }
+]

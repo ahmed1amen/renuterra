@@ -87,16 +87,27 @@ const ROWS: Row[] = Array.from({ length: 48 }, (_, index) => {
 
 const STATUS_TONES: Record<LeadStatus, { label: string; tone: StatusTone }> = {
   new: { label: "New", tone: "info" },
-  contacted: { label: "Contacted", tone: "warning" },
+  contacted: { label: "Contacted", tone: "info" },
   qualified: { label: "Qualified", tone: "success" },
+  "proposal-sent": { label: "Proposal sent", tone: "warning" },
+  negotiation: { label: "Negotiation", tone: "warning" },
+  nurture: { label: "Nurture", tone: "neutral" },
   unqualified: { label: "Unqualified", tone: "neutral" },
+  lost: { label: "Lost", tone: "destructive" },
+  junk: { label: "Junk", tone: "neutral" },
 };
 
 const SOURCE_LABELS: Record<LeadSource, string> = {
-  web: "Web",
+  website: "Website",
   referral: "Referral",
+  "cold-call": "Cold call",
   event: "Event",
-  outbound: "Outbound",
+  campaign: "Campaign",
+  "public-relations": "Public relations",
+  advertisement: "Advertisement",
+  linkedin: "LinkedIn",
+  "lead-generator": "Lead generator",
+  other: "Other",
 };
 
 const STATUS_OPTIONS = [
