@@ -24,6 +24,7 @@ import {
   deriveStage,
   OPEN_STAGES,
   periodDate,
+  probabilityFor,
   STAGE_ORDER,
   weightedValue,
 } from "./pipeline";
@@ -67,7 +68,8 @@ export function pipelineDeals(
       stage,
       quotes: own,
       value,
-      weighted: weightedValue(value, stage === "won" ? 100 : opp.probability),
+      // Probability follows the derived stage (never below its default).
+      weighted: weightedValue(value, probabilityFor(stage, opp.probability)),
       periodDay: periodDate(opp, stage),
     };
   });

@@ -70,7 +70,11 @@
     "D": 24
   },
   "crewPerTrip": {
-    "compactor": {},
+    "compactor": {
+      "A": 30.0,
+      "B": 36.0,
+      "C": 45.0
+    },
     "skip-loader": {
       "A": 28.8,
       "B": 37.2,

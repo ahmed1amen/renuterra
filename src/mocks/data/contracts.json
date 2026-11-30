@@ -1248,5 +1248,52 @@
     "terminatedAt": null,
     "createdAt": "2026-08-25T08:00:00Z",
     "notes": "Renewal sent for signature; customer asked to add a second skip on Saturdays."
+  },
+  {
+    "id": "con_113",
+    "number": "SC-000113",
+    "quoteId": "q_131",
+    "opportunityId": "opp_132",
+    "customerId": "cust_06",
+    "ownerId": "usr_3",
+    "entity": "RWC",
+    "status": "signed",
+    "startDate": "2026-09-15",
+    "endDate": "2027-09-14",
+    "value": 2340,
+    "revenueType": "mrr",
+    "yearlyFee": null,
+    "paymentTerms": "30 Days",
+    "lines": [
+      {
+        "id": "con_113_l1",
+        "servicePointId": "sp_11",
+        "serviceItemId": "si_rec_1100",
+        "collectionFee": 15,
+        "collectionUom": "unit",
+        "disposalFee": 0,
+        "disposalUom": "ton",
+        "frequency": "weekly",
+        "days": ["thu"],
+        "visitsPerMonth": 0,
+        "window": "PM",
+        "quantity": 3,
+        "moq": 1,
+        "rebatePerTon": 40,
+        "rentalCharge": 0,
+        "ownership": "renuterra",
+        "active": true,
+        "collectionCap": null,
+        "disposalCap": null
+      }
+    ],
+    "version": 1,
+    "parentContractId": null,
+    "renewedFromId": null,
+    "noRenewal": null,
+    "signedAt": "2026-09-02T10:00:00Z",
+    "terminatedAt": null,
+    "createdAt": "2026-09-01T08:00:00Z",
+    "notes": "Restarts the recycling collection from the new school term."
   }
 ]

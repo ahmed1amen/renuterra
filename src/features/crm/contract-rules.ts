@@ -4,6 +4,7 @@
  */
 import type {
   Contract,
+  ContractLine,
   ContractStatus,
   Customer,
   PricedLine,
@@ -16,6 +17,18 @@ export const IN_FORCE: ContractStatus[] = ["signed", "active"];
 
 export function isInForce(status: ContractStatus) {
   return IN_FORCE.includes(status);
+}
+
+/**
+ * A line is in service (what Field Service schedules) only while it is active
+ * and its contract is in force today: an expired contract's lines stop even
+ * if nobody switched them off.
+ */
+export function lineInService(
+  line: Pick<ContractLine, "active">,
+  status: ContractStatus,
+) {
+  return line.active && isInForce(status);
 }
 
 /**

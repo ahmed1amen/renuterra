@@ -37,16 +37,23 @@ Nav groups: an unlabelled main group (Dashboard, Dispatch, Routes, Appointments,
 - **Backlog panel:** the day's unrouted stops, each with its default route proposed (Add to its instance, Assign to route), then an **Overdue** section for earlier days. Tiers, filters and search are planned.
 - **Selected appointment card:** picking a pin or a timeline block shows the appointment in the right panel: customer and site, stream, window, status, with assign / unassign / open.
 
-## CRM (revamp of Renuterra-crm)
+## CRM (`src/app/crm/`)
 
-| Area | Screens |
-| --- | --- |
-| Sales (`/sales`) | Dashboard (targets vs actual, MRR/SER), Leads, Opportunities (board), Quotes + Quote Builder (catalogue items × service points, price per UOM, frequency/days, MOQ, rebate, rental), Contracts (lifecycle, renewals), Pipeline Tracker, Price Engine (cost-plus with margin badge). |
-| Customers (`/customers`) | List; detail as tabbed sub-routes under a collapsible header with summary cards (balance, active SPs, contracts): Overview, Service Points, Contacts, Billing Entities, Contracts, Subscriptions, Appointments, Invoices, Documents, Proof of Service, Notes. Split the old 578 KB page into these tabs. |
-| Finance (`/finance`) | Monthly invoicing run (pick company + month → preview → drafts → confirm → send), Invoices list, AR/DSO intelligence, Missing-revenue scan. |
-| Customer Service (`/customer-service`) | Dashboard, Cases (list + detail with comments), Calls log. |
-| Compliance & ESG | Destruction Certificates (request → ops → payment → completed), Waste Summary report (recycled / landfill / special, diversion rate, CO₂e), Orders/collections report. |
-| Customer Portal (`/portal`) | Dashboard (tier banner, 12-month collections chart), Invoices, Collections, Reports/certificates, Support cases. |
+The CRM app is built; rules and decisions are in [crm.md](./crm.md). Nav groups: **Sell** (Dashboard, Leads, Opportunities, Quotes, Contracts), **Accounts** (Customers, Cases) and **Insights** (Reports, Price engine). The primary action is **New lead**. Customers, service points and the service catalogue are the same records Field Service uses.
+
+| Route | Screen | Purpose / key content |
+| --- | --- | --- |
+| `/crm` | Sales dashboard | Period and owner filters; leads, open pipeline, weighted forecast, won revenue, new MRR and SER won, quotes, conversion, average deal; funnel, expected revenue by month, target vs actual, closing soon, stale deals, lead sources, top achievers. No invoices needed. |
+| `/crm/leads` (+ `[id]`) | Leads | Status chips, source and owner filters; New lead dialog (also `?new=1`) with duplicate check and lead score; detail with interaction log, next action and **Convert to opportunity**. |
+| `/crm/opportunities` (+ `[id]`) | Opportunities | Board by stage (derived from quotes and contracts, so cards don't drag) and list; flags for stale, closing soon, overdue next action; detail with stage path, next action (Mark done), quotes, contracts, append-only notes, **Mark lost** with a reason. |
+| `/crm/quotes` (+ `new`, `[id]`) | Quotes + builder | Lines are service item × service point with collection and disposal fees, frequency, MOQ, rebate, rental; live monthly estimate and value by revenue type; site pin and yearly-fee checks; status actions and **Convert to contract**; each line can open the price engine prefilled. |
+| `/crm/contracts` (+ `[id]`) | Contracts | Status always computed for today (expired, then terminated 30 days after); renewal reminders; Sign, Activate, Renew (`-R1`), New version (`-v2`), No renewal, Terminate; lines that Field Service schedules; renewal and version family. |
+| `/crm/customers` (+ `[id]`) | Customers | Commercial view of the shared customer record; New customer (also `?new=1`); detail tabs Overview, Service points (name and pin checks, invoice identity), Contacts (one primary), Billing entities (one default), Opportunities, Quotes, Contracts, Cases; Mark passive with a reason. |
+| `/crm/cases` (+ `[id]`) | Cases | Active, overdue, urgent and resolved tiles; New case (also `?new=1&customer=`); detail with conversation (internal notes and customer replies), status with resolution notes, reassignment, response target. |
+| `/crm/reports` | Reports | Pipeline tracker per salesperson, Targets (monthly MRR and SER, yearly), Account managers, Renewals. |
+| `/crm/price-engine` | Price engine | Calculator from a service item explained by its container type; cost mix, suggested collection fee per basis unit and disposal fee per ton, margin badge; editable rate book for the session. |
+
+Still to build from the old CRM, each as its own app: Invoicing (monthly run, invoices, AR), Compliance and ESG (destruction certificates, waste reports), Customer Portal, and the calls log. The **Sales** app (`/sales`) predates the CRM app and is kept as is for now.
 
 ## UI patterns to follow
 

@@ -962,8 +962,8 @@
     "updatedAt": "2025-07-16T08:00:00Z"
   },
   {
-    "id": "q_101",
-    "number": "SQ-000101",
+    "id": "q_121",
+    "number": "SQ-000121",
     "opportunityId": "opp_121",
     "customerId": "cust_02",
     "accountName": "Al Safa Medical Centre",
@@ -977,7 +977,7 @@
     "yearlyFee": null,
     "lines": [
       {
-        "id": "ql_101_1",
+        "id": "ql_121_1",
         "servicePointId": "sp_05",
         "serviceItemId": "si_med_sharps",
         "collectionFee": 25,
@@ -1000,8 +1000,8 @@
     "updatedAt": "2026-08-29T08:00:00Z"
   },
   {
-    "id": "q_102",
-    "number": "SQ-000102",
+    "id": "q_122",
+    "number": "SQ-000122",
     "opportunityId": "opp_122",
     "customerId": "cust_08",
     "accountName": "Horizon Business Towers",
@@ -1015,7 +1015,7 @@
     "yearlyFee": null,
     "lines": [
       {
-        "id": "ql_102_1",
+        "id": "ql_122_1",
         "servicePointId": "sp_14",
         "serviceItemId": "si_rel_1100_gen",
         "collectionFee": 17,
@@ -1033,7 +1033,7 @@
         "ownership": "renuterra"
       },
       {
-        "id": "ql_102_2",
+        "id": "ql_122_2",
         "servicePointId": "sp_15",
         "serviceItemId": "si_rel_1100_gen",
         "collectionFee": 17,
@@ -1056,8 +1056,8 @@
     "updatedAt": "2026-08-14T08:00:00Z"
   },
   {
-    "id": "q_103",
-    "number": "SQ-000103",
+    "id": "q_123",
+    "number": "SQ-000123",
     "opportunityId": "opp_122",
     "customerId": "cust_08",
     "accountName": "Horizon Business Towers",
@@ -1071,7 +1071,7 @@
     "yearlyFee": null,
     "lines": [
       {
-        "id": "ql_103_1",
+        "id": "ql_123_1",
         "servicePointId": "sp_14",
         "serviceItemId": "si_rel_1100_gen",
         "collectionFee": 17,
@@ -1089,7 +1089,7 @@
         "ownership": "renuterra"
       },
       {
-        "id": "ql_103_2",
+        "id": "ql_123_2",
         "servicePointId": "sp_14",
         "serviceItemId": "si_rec_1100",
         "collectionFee": 15,
@@ -1107,7 +1107,7 @@
         "ownership": "renuterra"
       },
       {
-        "id": "ql_103_3",
+        "id": "ql_123_3",
         "servicePointId": "sp_15",
         "serviceItemId": "si_rel_1100_gen",
         "collectionFee": 17,
@@ -1130,8 +1130,8 @@
     "updatedAt": "2026-08-30T08:00:00Z"
   },
   {
-    "id": "q_104",
-    "number": "SQ-000104",
+    "id": "q_124",
+    "number": "SQ-000124",
     "opportunityId": "opp_122",
     "customerId": "cust_08",
     "accountName": "Horizon Business Towers",
@@ -1145,7 +1145,7 @@
     "yearlyFee": null,
     "lines": [
       {
-        "id": "ql_104_1",
+        "id": "ql_124_1",
         "servicePointId": "sp_14",
         "serviceItemId": "si_rel_1100_gen",
         "collectionFee": 16.5,
@@ -1163,7 +1163,7 @@
         "ownership": "renuterra"
       },
       {
-        "id": "ql_104_2",
+        "id": "ql_124_2",
         "servicePointId": "sp_14",
         "serviceItemId": "si_rec_1100",
         "collectionFee": 15,
@@ -1181,7 +1181,7 @@
         "ownership": "renuterra"
       },
       {
-        "id": "ql_104_3",
+        "id": "ql_124_3",
         "servicePointId": "sp_15",
         "serviceItemId": "si_rel_1100_gen",
         "collectionFee": 17,
@@ -1204,8 +1204,8 @@
     "updatedAt": "2026-09-03T08:00:00Z"
   },
   {
-    "id": "q_105",
-    "number": "SQ-000105",
+    "id": "q_125",
+    "number": "SQ-000125",
     "opportunityId": "opp_123",
     "customerId": "cust_09",
     "accountName": "Sharjah Logistics Park",
@@ -1219,7 +1219,7 @@
     "yearlyFee": null,
     "lines": [
       {
-        "id": "ql_105_1",
+        "id": "ql_125_1",
         "servicePointId": "sp_17",
         "serviceItemId": "si_rec_1100",
         "collectionFee": 15,
@@ -1242,8 +1242,8 @@
     "updatedAt": "2026-08-25T08:00:00Z"
   },
   {
-    "id": "q_106",
-    "number": "SQ-000106",
+    "id": "q_126",
+    "number": "SQ-000126",
     "opportunityId": "opp_124",
     "customerId": "cust_13",
     "accountName": "Al Noor Heritage Hotel",
@@ -1257,7 +1257,7 @@
     "yearlyFee": null,
     "lines": [
       {
-        "id": "ql_106_1",
+        "id": "ql_126_1",
         "servicePointId": "sp_21",
         "serviceItemId": "si_rel_1100_gen",
         "collectionFee": 17,
@@ -1275,7 +1275,7 @@
         "ownership": "renuterra"
       },
       {
-        "id": "ql_106_2",
+        "id": "ql_126_2",
         "servicePointId": "sp_21",
         "serviceItemId": "si_food_240",
         "collectionFee": 9,
@@ -1298,8 +1298,8 @@
     "updatedAt": "2026-09-02T08:00:00Z"
   },
   {
-    "id": "q_107",
-    "number": "SQ-000107",
+    "id": "q_127",
+    "number": "SQ-000127",
     "opportunityId": "opp_127",
     "customerId": "cust_07",
     "accountName": "Emirates Fresh Foods Factory",
@@ -1313,7 +1313,7 @@
     "yearlyFee": 18500,
     "lines": [
       {
-        "id": "ql_107_1",
+        "id": "ql_127_1",
         "servicePointId": "sp_12",
         "serviceItemId": "si_roro_30_food",
         "collectionFee": 480,
@@ -1336,8 +1336,8 @@
     "updatedAt": "2026-07-26T08:00:00Z"
   },
   {
-    "id": "q_108",
-    "number": "SQ-000108",
+    "id": "q_128",
+    "number": "SQ-000128",
     "opportunityId": "opp_127",
     "customerId": "cust_07",
     "accountName": "Emirates Fresh Foods Factory",
@@ -1351,7 +1351,7 @@
     "yearlyFee": 18500,
     "lines": [
       {
-        "id": "ql_108_1",
+        "id": "ql_128_1",
         "servicePointId": "sp_12",
         "serviceItemId": "si_roro_30_food",
         "collectionFee": 480,
@@ -1369,7 +1369,7 @@
         "ownership": "renuterra"
       },
       {
-        "id": "ql_108_2",
+        "id": "ql_128_2",
         "servicePointId": "sp_12",
         "serviceItemId": "si_cnt_delivery",
         "collectionFee": 150,
@@ -1392,8 +1392,8 @@
     "updatedAt": "2026-07-31T08:00:00Z"
   },
   {
-    "id": "q_109",
-    "number": "SQ-000109",
+    "id": "q_129",
+    "number": "SQ-000129",
     "opportunityId": "opp_128",
     "customerId": "cust_04",
     "accountName": "Desert Rose Construction LLC",
@@ -1407,7 +1407,7 @@
     "yearlyFee": null,
     "lines": [
       {
-        "id": "ql_109_1",
+        "id": "ql_129_1",
         "servicePointId": "sp_09",
         "serviceItemId": "si_roro_30_cd",
         "collectionFee": 460,
@@ -1430,8 +1430,8 @@
     "updatedAt": "2026-07-26T08:00:00Z"
   },
   {
-    "id": "q_110",
-    "number": "SQ-000110",
+    "id": "q_130",
+    "number": "SQ-000130",
     "opportunityId": "opp_131",
     "customerId": "cust_14",
     "accountName": "Creek Harbour Residences OA",
@@ -1445,7 +1445,7 @@
     "yearlyFee": null,
     "lines": [
       {
-        "id": "ql_110_1",
+        "id": "ql_130_1",
         "servicePointId": "sp_22",
         "serviceItemId": "si_rel_1100_gen",
         "collectionFee": 17,
@@ -1463,7 +1463,7 @@
         "ownership": "renuterra"
       },
       {
-        "id": "ql_110_2",
+        "id": "ql_130_2",
         "servicePointId": "sp_22",
         "serviceItemId": "si_rec_1100",
         "collectionFee": 15,
@@ -1484,5 +1484,43 @@
     "notes": "",
     "createdAt": "2026-09-02T08:00:00Z",
     "updatedAt": "2026-09-02T08:00:00Z"
+  },
+  {
+    "id": "q_131",
+    "number": "SQ-000131",
+    "opportunityId": "opp_132",
+    "customerId": "cust_06",
+    "accountName": "Bayview International School",
+    "contactName": "Hannah Clarke",
+    "ownerId": "usr_3",
+    "entity": "RWC",
+    "status": "converted",
+    "validUntil": "2026-09-12",
+    "paymentTerms": "30 Days",
+    "revenueType": "mrr",
+    "yearlyFee": null,
+    "lines": [
+      {
+        "id": "ql_131_1",
+        "servicePointId": "sp_11",
+        "serviceItemId": "si_rec_1100",
+        "collectionFee": 15,
+        "collectionUom": "unit",
+        "disposalFee": 0,
+        "disposalUom": "ton",
+        "frequency": "weekly",
+        "days": ["thu"],
+        "visitsPerMonth": 0,
+        "window": "PM",
+        "quantity": 3,
+        "moq": 1,
+        "rebatePerTon": 40,
+        "rentalCharge": 0,
+        "ownership": "renuterra"
+      }
+    ],
+    "notes": "",
+    "createdAt": "2026-08-13T08:00:00Z",
+    "updatedAt": "2026-09-02T09:00:00Z"
   }
 ]

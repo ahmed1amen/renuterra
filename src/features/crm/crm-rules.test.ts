@@ -12,11 +12,13 @@ import {
   type Quote,
   RATE_BOOK,
   SERVICE_ITEMS,
+  SERVICE_POINTS,
   SUPPORT_CASES,
 } from "@/mocks";
 import { caseDueAt, isCaseOverdue } from "./case-rules";
 import {
   contractStatusOn,
+  lineInService,
   newContractVersion,
   renewalReminders,
   renewBlocker,
@@ -220,6 +222,14 @@ describe("contracts", () => {
     expect(numbers).not.toContain("SC-000112"); // passive customer
   });
 
+  it("takes lines out of service once the contract is no longer in force", () => {
+    const lapsed = byId("con_104"); // stored active, ended 2026-08-20
+    const status = contractStatusOn(lapsed, CONTRACTS, "2026-09-04");
+    expect(lapsed.lines.every((l) => l.active)).toBe(true);
+    expect(lapsed.lines.some((l) => lineInService(l, status))).toBe(false);
+    expect(lineInService({ active: true }, "signed")).toBe(true);
+  });
+
   it("adds months clamped to the month end", () => {
     expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
   });
@@ -355,5 +365,26 @@ describe("reports", () => {
     );
     expect(p.yearTarget).toBe(18000);
     expect(p.score === null || (p.score >= 0 && p.score <= 1)).toBe(true);
+  });
+});
+
+describe("fixtures", () => {
+  it("keeps ids and numbers unique", () => {
+    const unique = (values: string[]) => new Set(values).size === values.length;
+    expect(unique(QUOTES.map((q) => q.id))).toBe(true);
+    expect(unique(QUOTES.map((q) => q.number))).toBe(true);
+    expect(unique(CONTRACTS.map((c) => c.id))).toBe(true);
+    expect(unique(CONTRACTS.map((c) => c.number))).toBe(true);
+    expect(unique(OPPORTUNITIES.map((o) => o.id))).toBe(true);
+    expect(unique(LEADS.map((l) => l.id))).toBe(true);
+  });
+
+  it("points every quote and contract line at a real site and item", () => {
+    const sites = new Set(SERVICE_POINTS.map((sp) => sp.id));
+    const items = new Set(SERVICE_ITEMS.map((i) => i.id));
+    for (const line of [...QUOTES, ...CONTRACTS].flatMap((r) => r.lines)) {
+      expect(sites.has(line.servicePointId)).toBe(true);
+      expect(items.has(line.serviceItemId)).toBe(true);
+    }
   });
 });

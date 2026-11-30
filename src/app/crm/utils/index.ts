@@ -48,32 +48,38 @@ export function formatPct(value: number | null, digits = 0) {
   return `${(value * 100).toFixed(digits)}%`;
 }
 
-const dayFmt = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "Asia/Dubai",
-});
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
-const shortDayFmt = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  timeZone: "Asia/Dubai",
-});
-
-const dateTimeFmt = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
+const timeFmt = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
   timeZone: "Asia/Dubai",
 });
 
-const monthFmt = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  year: "2-digit",
-  timeZone: "UTC",
-});
+/** Year, month (0-based) and day of a value in Dubai time. */
+function partsOf(value: string) {
+  const date = asDate(value);
+  // Dubai is UTC+4 with no daylight saving.
+  const dubai = new Date(date.getTime() + 4 * 3_600_000);
+  return {
+    y: dubai.getUTCFullYear(),
+    m: dubai.getUTCMonth(),
+    d: dubai.getUTCDate(),
+  };
+}
 
 /** Day keys are calendar days: format them at noon UTC so no zone shifts them. */
 function asDate(value: string) {
@@ -82,22 +88,25 @@ function asDate(value: string) {
 
 /** `4 Sep 2026` for a day key or timestamp. */
 export function formatDate(value: string) {
-  return dayFmt.format(asDate(value));
+  const { y, m, d } = partsOf(value);
+  return `${d} ${MONTHS[m]} ${y}`;
 }
 
 /** `4 Sep`. */
 export function formatShortDate(value: string) {
-  return shortDayFmt.format(asDate(value));
+  const { m, d } = partsOf(value);
+  return `${d} ${MONTHS[m]}`;
 }
 
 /** `4 Sep, 13:10` (Dubai time). */
 export function formatDateTime(iso: string) {
-  return dateTimeFmt.format(new Date(iso));
+  return `${formatShortDate(iso)}, ${timeFmt.format(new Date(iso))}`;
 }
 
 /** `Sep 26` for `2026-09`. */
 export function formatMonth(monthKey: string) {
-  return monthFmt.format(new Date(`${monthKey}-01T00:00:00Z`));
+  const [y, m] = monthKey.split("-").map(Number);
+  return `${MONTHS[m - 1]} ${String(y).slice(2)}`;
 }
 
 /** "Just now", "5m ago", "3h ago", "Yesterday", "4d ago", then a date. */

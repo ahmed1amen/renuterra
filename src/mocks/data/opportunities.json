@@ -621,5 +621,35 @@
     "createdAt": "2026-08-17T09:00:00Z",
     "updatedAt": "2026-08-31T09:00:00Z",
     "notes": []
+  },
+  {
+    "id": "opp_132",
+    "number": "OPP-000132",
+    "name": "Bayview International School - recycling restart",
+    "customerId": "cust_06",
+    "accountName": "Bayview International School",
+    "contactName": "Hannah Clarke",
+    "leadId": null,
+    "ownerId": "usr_3",
+    "stage": "won",
+    "probability": 100,
+    "value": 2340,
+    "revenueType": "mrr",
+    "opportunityType": "additional-business",
+    "rating": "warm",
+    "urgency": "medium",
+    "expectedCloseDate": "2026-09-02",
+    "nextAction": null,
+    "lossReason": null,
+    "wonAt": "2026-09-02T10:00:00Z",
+    "createdAt": "2026-08-10T08:00:00Z",
+    "updatedAt": "2026-09-02T10:00:00Z",
+    "notes": [
+      {
+        "at": "2026-08-10T08:30:00Z",
+        "byId": "usr_3",
+        "text": "Recycling lapsed with the old contract; school wants it back for the new term."
+      }
+    ]
   }
 ]

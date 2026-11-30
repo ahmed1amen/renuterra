@@ -37,7 +37,7 @@ export function isCaseOverdue(
   c: Pick<SupportCase, "createdAt" | "priority" | "status">,
   now = MOCK_NOW,
 ) {
-  return isActiveCase(c) && caseDueAt(c) < now;
+  return isActiveCase(c) && Date.parse(caseDueAt(c)) < Date.parse(now);
 }
 
 /** Hours since the case was opened (to resolution, if resolved). */
