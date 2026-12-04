@@ -12,6 +12,7 @@ import {
   DetailSkeleton,
   draftIssues,
   LinesEditor,
+  linesFromLead,
   needsYearlyFee,
   type QuoteDraft,
   QuoteIssuesCard,
@@ -33,13 +34,15 @@ import {
 } from "@/components/ui/card";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import {
+  createCustomerForOpportunity,
   createQuote,
   updateOpportunity,
   useCrmCustomers,
   useCurrentUserId,
+  useLeads,
   useOpportunities,
 } from "@/features/crm";
-import type { Opportunity } from "@/mocks";
+import type { Lead, Opportunity } from "@/mocks";
 
 // `useSearchParams` needs a Suspense boundary for the route to prerender.
 export default function QuoteBuilder() {
@@ -56,6 +59,7 @@ function QuoteBuilderLoader() {
   const lookups = useCrmLookups();
   const customers = useCrmCustomers();
   const opportunities = useOpportunities();
+  const leads = useLeads();
   const userId = useCurrentUserId();
 
   if (customers.isError || opportunities.isError) {
@@ -69,18 +73,20 @@ function QuoteBuilderLoader() {
       />
     );
   }
-  if (!lookups.ready || !opportunities.data) {
+  if (!lookups.ready || !opportunities.data || !leads.data) {
     return <DetailSkeleton label="Loading the quote builder" />;
   }
   return (
     <Builder
       lookups={lookups}
       opportunities={opportunities.data}
+      leads={leads.data}
       initial={initialDraft(
         params.get("opportunity"),
         params.get("customer"),
         lookups,
         opportunities.data,
+        leads.data,
         userId,
       )}
     />
@@ -99,18 +105,43 @@ function defaultSite(lookups: CrmLookups, customerId: string) {
   return sites.length === 1 ? sites[0].id : "";
 }
 
-/** `?opportunity=` wins over `?customer=`; unknown ids are ignored. */
+/** The site a lead's lines go to: the one at the lead's pin, else the only site. */
+function leadSite(lookups: CrmLookups, customerId: string, lead: Lead) {
+  const sites = lookups
+    .sitesOf(customerId)
+    .filter((sp) => sp.status === "active");
+  const atPin = sites.find(
+    (sp) =>
+      lead.lat !== null &&
+      lead.lng !== null &&
+      Math.abs(sp.lat - lead.lat) < 0.0005 &&
+      Math.abs(sp.lng - lead.lng) < 0.0005,
+  );
+  return atPin?.id ?? (sites.length === 1 ? sites[0].id : "");
+}
+
+/**
+ * `?opportunity=` wins over `?customer=`; unknown ids are ignored. A deal
+ * that came from a lead starts with one line per waste stream the lead asked
+ * for, so its needs are not typed again.
+ */
 function initialDraft(
   opportunityId: string | null,
   customerId: string | null,
   lookups: CrmLookups,
   opportunities: Opportunity[],
+  leads: Lead[],
   userId: string,
 ): QuoteDraft {
   const opp = opportunityId
     ? opportunities.find((o) => o.id === opportunityId)
     : undefined;
   const customer = lookups.customer(opp ? opp.customerId : customerId);
+  const lead = opp?.leadId ? leads.find((l) => l.id === opp.leadId) : undefined;
+  const fromLead =
+    customer && lead?.streams.length
+      ? linesFromLead(lead, leadSite(lookups, customer.id, lead), lookups)
+      : [];
   return {
     opportunityId: opp?.id ?? null,
     customerId: customer?.id ?? null,
@@ -123,7 +154,11 @@ function initialDraft(
     paymentTerms: termsOf(customer),
     revenueType: opp?.revenueType ?? "mrr",
     yearlyFee: null,
-    lines: customer ? [blankLine(defaultSite(lookups, customer.id))] : [],
+    lines: fromLead.length
+      ? fromLead
+      : customer
+        ? [blankLine(defaultSite(lookups, customer.id))]
+        : [],
     notes: "",
   };
 }
@@ -131,10 +166,12 @@ function initialDraft(
 function Builder({
   lookups,
   opportunities,
+  leads,
   initial,
 }: {
   lookups: CrmLookups;
   opportunities: Opportunity[];
+  leads: Lead[];
   initial: QuoteDraft;
 }) {
   const id = useId();
@@ -230,6 +267,47 @@ function Builder({
     );
   };
 
+  /**
+   * A prospect deal gets its customer from the lead it came from (contacts,
+   * address, first site), then the quote picks it up with the lead's lines.
+   */
+  function createCustomerFromDeal() {
+    if (!opportunity) return;
+    const {
+      customer: created,
+      createdCustomer,
+      servicePoint,
+    } = createCustomerForOpportunity(opportunity);
+    const lead = opportunity.leadId
+      ? leads.find((l) => l.id === opportunity.leadId)
+      : undefined;
+    const primary =
+      created.contacts.find((c) => c.isPrimary) ?? created.contacts[0];
+    const siteId = servicePoint?.id ?? "";
+    setDraft((d) => ({
+      ...d,
+      customerId: created.id,
+      accountName: created.name,
+      contactName: d.contactName || primary?.name || "",
+      paymentTerms: termsOf(created),
+      lines: lead?.streams.length
+        ? linesFromLead(lead, siteId, lookups)
+        : d.lines.length
+          ? d.lines
+          : [blankLine(siteId)],
+    }));
+    toast.success(
+      createdCustomer
+        ? `Customer ${created.number} created`
+        : `Linked to ${created.name}`,
+      {
+        description: servicePoint
+          ? `With site ${servicePoint.number}. ${opportunity.number} now belongs to it.`
+          : `${opportunity.number} now belongs to it. Add its site from the customer page to price the lines.`,
+      },
+    );
+  }
+
   const issues = draftIssues(draft, lookups);
   const lineIssues = issues.filter((i) => "lineId" in i);
 
@@ -317,18 +395,17 @@ function Builder({
                   </AlertTitle>
                   <AlertDescription className="space-y-2">
                     <p>
-                      Create the customer first: a quote is priced at the
-                      customer's service points. Then come back and pick it
-                      here.
+                      A quote is priced at the customer's service points. Create
+                      the customer from this deal: its lead's contacts, address
+                      and site come with it, nothing to type again.
                     </p>
                     <Button
                       size="sm"
                       variant="outline"
-                      nativeButton={false}
-                      render={<Link href="/crm/customers?new=1" />}
+                      onClick={createCustomerFromDeal}
                     >
                       <UserPlus data-icon="inline-start" />
-                      Create customer
+                      Create customer from this deal
                     </Button>
                   </AlertDescription>
                 </Alert>

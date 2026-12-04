@@ -14,8 +14,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  contactsFromLead,
   convertLead,
+  matchCustomerForLead,
   opportunityFromLead,
+  servicePointFromLead,
   useCrmCustomers,
 } from "@/features/crm";
 import { type Lead, MOCK_NOW } from "@/mocks";
@@ -23,8 +26,9 @@ import { Fact, RatingBadge, StagePill, UserChip } from "../../../components";
 import { formatAed, formatDate } from "../../../utils";
 
 /**
- * Confirms a lead to opportunity conversion, showing the opportunity it will
- * create (docs/product/crm.md section 2), then opens it.
+ * Confirms a lead conversion, showing everything it will create: the
+ * customer (or the existing one it links to), its contacts, the first site
+ * and the opportunity (docs/product/crm.md section 2). Then opens the deal.
  */
 export function ConvertLeadDialog({
   lead,
@@ -49,11 +53,19 @@ export function ConvertLeadDialog({
       ),
     [lead, customers.data],
   );
+  const existing = matchCustomerForLead(lead, customers.data ?? []);
+  const contacts = contactsFromLead(lead);
+  const site = servicePointFromLead(lead, {
+    id: "preview",
+    name: lead.company.trim(),
+  });
 
   function convert() {
-    const opp = convertLead(lead);
+    const { opp, customer, createdCustomer, servicePoint } = convertLead(lead);
     toast.success(`${opp.number} created`, {
-      description: `${opp.name}. The lead is now Qualified and marked Converted.`,
+      description: createdCustomer
+        ? `Customer ${customer.number} created${servicePoint ? ` with site ${servicePoint.number}` : ""}. The lead is marked Converted.`
+        : `Linked to ${customer.name}. The lead is marked Converted.`,
     });
     onOpenChange(false);
     router.push(`/crm/opportunities/${opp.id}`);
@@ -65,8 +77,8 @@ export function ConvertLeadDialog({
         <DialogHeader>
           <DialogTitle>Convert to opportunity</DialogTitle>
           <DialogDescription>
-            The lead stays in the list, marked Converted, and links to the new
-            opportunity.
+            One step: the customer, its contacts and first site, and the
+            opportunity, all from what is on the lead. Nothing to type again.
           </DialogDescription>
         </DialogHeader>
 
@@ -76,23 +88,47 @@ export function ConvertLeadDialog({
               <span className="font-medium">{preview.name}</span>
             </Fact>
           </div>
-          <Fact label="Account">
-            {preview.customerId ? (
-              <>
-                {preview.accountName}
-                <span className="text-muted-foreground block text-xs">
-                  Existing customer
-                </span>
-              </>
-            ) : (
-              <>
-                {preview.accountName}
-                <span className="text-muted-foreground block text-xs">
-                  New prospect, no customer yet
-                </span>
-              </>
-            )}
-          </Fact>
+          <div className="col-span-2">
+            <Fact label="Customer">
+              {preview.accountName}
+              <span className="text-muted-foreground block text-xs">
+                {existing
+                  ? `Existing customer ${existing.number}: the deal links to it.`
+                  : "New customer, created from the lead (account manager, phones, address, payment terms, trade licence)."}
+              </span>
+            </Fact>
+          </div>
+          {existing ? null : (
+            <>
+              <Fact label="Contacts">
+                {contacts.length
+                  ? contacts.map((c) => (
+                      <span key={c.name} className="block">
+                        {c.name}
+                        <span className="text-muted-foreground text-xs">
+                          {c.isPrimary ? " (primary)" : ` (${c.title})`}
+                        </span>
+                      </span>
+                    ))
+                  : "-"}
+              </Fact>
+              <Fact label="First site">
+                {site ? (
+                  <>
+                    {site.name}
+                    <span className="text-muted-foreground block text-xs">
+                      From the lead's address and map pin
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-muted-foreground text-sm">
+                    None yet: the lead has no map pin. Add the site from the
+                    customer page.
+                  </span>
+                )}
+              </Fact>
+            </>
+          )}
           <Fact label="Stage">
             <StagePill stage={preview.stage} />
             <span className="text-muted-foreground ms-1.5 text-xs">
