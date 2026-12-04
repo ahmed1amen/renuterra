@@ -1,5 +1,6 @@
 import { StatusPill, type StatusTone } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
+import { COMPLIANCE_LABEL } from "@/features/crm";
 import type {
   ArrivalWindow,
   BillingUom,
@@ -15,6 +16,7 @@ import type {
   CustomerStatus,
   CustomerTier,
   EntityCode,
+  LeadCompliance,
   LeadInteractionType,
   LeadSource,
   LeadStatus,
@@ -23,6 +25,7 @@ import type {
   OpportunityStage,
   OpportunityType,
   PaymentTerms,
+  PreferredContact,
   QuoteStatus,
   Rating,
   RevenueType,
@@ -81,6 +84,15 @@ export const COMPANY_SIZE: CompanySize[] = [
   "200+",
   "1000+",
 ];
+
+export const PREFERRED_CONTACT: Record<PreferredContact, string> = {
+  phone: "Phone",
+  email: "Email",
+  whatsapp: "WhatsApp",
+};
+
+/** Same labels the conversion note uses. */
+export const COMPLIANCE: Record<LeadCompliance, string> = COMPLIANCE_LABEL;
 
 export const INTERACTION_TYPE: Record<LeadInteractionType, string> = {
   note: "Note",

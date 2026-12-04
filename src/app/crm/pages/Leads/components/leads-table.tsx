@@ -11,15 +11,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { daysBetween, TODAY } from "@/features/crm";
+import { cn } from "@/lib/utils";
 import type { Lead } from "@/mocks";
 import {
   LEAD_SOURCE,
   LeadStatusPill,
   Meter,
+  NEXT_ACTION,
   RatingBadge,
   UserChip,
 } from "../../../components";
-import { formatDateTime, formatRelative } from "../../../utils";
+import {
+  formatDateTime,
+  formatDaysFrom,
+  formatRelative,
+  formatShortDate,
+} from "../../../utils";
 
 /** Leads list rows; a row opens the lead. */
 export function LeadsTable({ leads }: { leads: Lead[] }) {
@@ -33,6 +41,7 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
           <TableHead>Source</TableHead>
           <TableHead>Score</TableHead>
           <TableHead>Owner</TableHead>
+          <TableHead>Next action</TableHead>
           <TableHead>Last activity</TableHead>
           <TableHead>Status</TableHead>
         </TableRow>
@@ -97,6 +106,30 @@ export function LeadsTable({ leads }: { leads: Lead[] }) {
               </TableCell>
               <TableCell>
                 <UserChip userId={lead.ownerId} />
+              </TableCell>
+              <TableCell className="text-sm">
+                {lead.nextAction && !lead.convertedOpportunityId ? (
+                  <>
+                    <span className="block">
+                      {NEXT_ACTION[lead.nextAction.type]}
+                    </span>
+                    <span
+                      className={cn(
+                        "block text-xs",
+                        lead.nextAction.dueOn < TODAY
+                          ? "text-destructive"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {formatShortDate(lead.nextAction.dueOn)},{" "}
+                      {formatDaysFrom(
+                        daysBetween(TODAY, lead.nextAction.dueOn),
+                      )}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">-</span>
+                )}
               </TableCell>
               <TableCell
                 className="text-sm"
