@@ -135,7 +135,13 @@ Price engine ──▶ suggested collection and disposal fees for a quote line
 - **Status:** `draft`, `signed`, `active`, `expired`, `terminated`, `superseded`, `cancelled`.
   - "In force" means signed or active.
   - Signed or active makes its opportunity won.
-- **Created from an approved quote:** start today, end in 12 months, value = quote total, status draft, lines copied.
+- **Created from an approved quote, nothing typed again** (`convertQuoteToContract`, `contractFromQuote`):
+  - The lines copy over, along with prices, payment terms, revenue type, yearly fee, owner and issuing company. The value is the quote total, and the status is draft.
+  - The quote's notes (scope, exclusions) are kept on the contract.
+  - **The term comes from the lead** when the deal came from one (`contractTermsFor`): its expected start date (if still ahead) and contract length. Otherwise it starts today for 12 months. The convert dialog shows it prefilled and lets you adjust it.
+  - **Yearly subscriptions:** each line gets yearly caps from its planned quantities (a year of collections, and of disposal when it is charged).
+  - **Editing a draft:** a draft's term, payment terms and notes can be changed (Edit terms) until it is signed. Prices change through a new quote, or a new version once active.
+  - **Signing or activating** wins the deal and puts the lines into Field Service as service lines (section 6).
 - **Lifecycle** (`contractStatusOn`, run against the mock "now"):
   - signed or active with the end date passed becomes `expired`;
   - expired for more than 30 days with no renewal becomes `terminated`.

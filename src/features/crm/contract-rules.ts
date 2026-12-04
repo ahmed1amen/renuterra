@@ -7,11 +7,14 @@ import type {
   ContractLine,
   ContractStatus,
   Customer,
+  Lead,
   PricedLine,
   Quote,
+  ServiceItem,
 } from "@/mocks";
 import { addDays, addMonths, daysBetween, TODAY } from "./dates";
 import { contractBaseNumber } from "./numbering";
+import { quantityIn } from "./quote-math";
 
 export const IN_FORCE: ContractStatus[] = ["signed", "active"];
 
@@ -155,15 +158,75 @@ export function newContractVersion(
   };
 }
 
-/** A draft contract from an approved quote: 12 months from today, lines copied. */
+/** The term a contract starts with: when it starts and how many months it runs. */
+export type ContractTerms = {
+  startDate: string;
+  months: number;
+};
+
+/**
+ * The term from what was agreed on the lead, so it isn't typed again: its
+ * expected start (if still ahead, else today) and contract length (else 12
+ * months). docs/product/crm.md section 5.
+ */
+export function contractTermsFor(
+  lead: Pick<Lead, "expectedStartDate" | "contractMonths"> | undefined,
+  today = TODAY,
+): ContractTerms {
+  const start = lead?.expectedStartDate;
+  return {
+    startDate: start && start >= today ? start : today,
+    months:
+      lead?.contractMonths && lead.contractMonths > 0
+        ? lead.contractMonths
+        : 12,
+  };
+}
+
+/** Last day of a term: `months` from the start, less a day. */
+export function contractEndDate(terms: ContractTerms) {
+  return addDays(addMonths(terms.startDate, terms.months), -1);
+}
+
+/**
+ * Yearly caps for a yearly subscription line: a year of its planned
+ * collections and disposal quantity (tracking only, section 5). Other
+ * revenue types carry no caps.
+ */
+export function yearlyCaps(
+  line: PricedLine,
+  revenueType: Quote["revenueType"],
+  item: Pick<ServiceItem, "estKgPerUnit"> | undefined,
+) {
+  if (revenueType !== "yearly-subscription") {
+    return { collectionCap: null, disposalCap: null };
+  }
+  const collection = quantityIn(line.collectionUom, line, item) * 12;
+  const disposal = quantityIn(line.disposalUom, line, item) * 12;
+  return {
+    collectionCap: collection ? Math.round(collection * 100) / 100 : null,
+    disposalCap:
+      line.disposalFee > 0 && disposal
+        ? Math.round(disposal * 100) / 100
+        : null,
+  };
+}
+
+/**
+ * A draft contract from an approved quote: lines copied with their yearly
+ * caps, the quote's notes kept, and the term given (usually from the lead
+ * via `contractTermsFor`).
+ */
 export function contractFromQuote(
   quote: Quote,
   customerId: string,
   ids: { id: string; number: string },
   value: number,
   at: string,
+  terms: ContractTerms = { startDate: at.slice(0, 10), months: 12 },
+  itemOf: (id: string) => Pick<ServiceItem, "estKgPerUnit"> | undefined = () =>
+    undefined,
 ): Contract {
-  const start = at.slice(0, 10);
   return {
     id: ids.id,
     number: ids.number,
@@ -173,8 +236,8 @@ export function contractFromQuote(
     ownerId: quote.ownerId,
     entity: quote.entity,
     status: "draft",
-    startDate: start,
-    endDate: addDays(addMonths(start, 12), -1),
+    startDate: terms.startDate,
+    endDate: contractEndDate(terms),
     value,
     revenueType: quote.revenueType,
     yearlyFee: quote.yearlyFee,
@@ -183,8 +246,7 @@ export function contractFromQuote(
       ...line,
       id: `${ids.id}_l${i + 1}`,
       active: false,
-      collectionCap: null,
-      disposalCap: null,
+      ...yearlyCaps(line, quote.revenueType, itemOf(line.serviceItemId)),
     })),
     version: 1,
     parentContractId: null,
@@ -193,7 +255,7 @@ export function contractFromQuote(
     signedAt: null,
     terminatedAt: null,
     createdAt: at,
-    notes: "",
+    notes: quote.notes ? `From ${quote.number}: ${quote.notes}` : "",
   };
 }
 

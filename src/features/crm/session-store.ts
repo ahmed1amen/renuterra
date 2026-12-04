@@ -47,7 +47,10 @@ import {
 } from "@/mocks";
 import { statusChange } from "./case-rules";
 import {
+  type ContractTerms,
+  contractEndDate,
   contractFromQuote,
+  contractTermsFor,
   newContractVersion,
   renewContract,
 } from "./contract-rules";
@@ -559,7 +562,33 @@ export function setQuoteStatus(quote: Quote, status: QuoteStatus) {
 }
 
 /** Approved quote → draft contract; the quote becomes converted. */
-export function convertQuoteToContract(quote: Quote) {
+/** The lead a quote's deal came from, if any. */
+function leadOfQuote(quote: Pick<Quote, "opportunityId">) {
+  const opp = current("opportunities").find(
+    (o) => o.id === quote.opportunityId,
+  );
+  return opp?.leadId
+    ? current("leads").find((l) => l.id === opp.leadId)
+    : undefined;
+}
+
+/**
+ * The contract term a quote converts with: the lead's expected start and
+ * contract length when the deal came from a lead, else today for 12 months.
+ */
+export function contractTermsForQuote(quote: Pick<Quote, "opportunityId">) {
+  return contractTermsFor(leadOfQuote(quote));
+}
+
+/**
+ * Approved quote → draft contract in one step: lines (with yearly caps),
+ * payment terms, revenue type, owner and notes come from the quote; the term
+ * from the lead unless adjusted. The quote becomes converted.
+ */
+export function convertQuoteToContract(
+  quote: Quote,
+  terms: ContractTerms = contractTermsForQuote(quote),
+) {
   if (!quote.customerId) {
     throw new Error("Create the customer before converting the quote.");
   }
@@ -578,10 +607,29 @@ export function convertQuoteToContract(quote: Quote) {
       },
       quoteTotal(quote),
       now(),
+      terms,
+      itemKg,
     ),
   );
   updateQuote(quote.id, { status: "converted" });
   return contract;
+}
+
+/** A draft contract's term, payment terms and notes, before it is signed. */
+export function updateContractTerms(
+  contract: Contract,
+  changes: {
+    terms: ContractTerms;
+    paymentTerms: Contract["paymentTerms"];
+    notes: string;
+  },
+) {
+  updateContract(contract.id, {
+    startDate: changes.terms.startDate,
+    endDate: contractEndDate(changes.terms),
+    paymentTerms: changes.paymentTerms,
+    notes: changes.notes,
+  });
 }
 
 // ---------------------------------------------------------------- contracts

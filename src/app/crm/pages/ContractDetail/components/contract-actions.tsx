@@ -4,6 +4,7 @@ import {
   CircleCheck,
   CopyPlus,
   OctagonX,
+  Pencil,
   PenLine,
   RefreshCw,
 } from "lucide-react";
@@ -32,6 +33,7 @@ import {
 } from "@/features/crm";
 import type { Contract, ContractStatus } from "@/mocks";
 import { ConfirmDialog } from "./confirm-dialog";
+import { EditTermsDialog } from "./edit-terms-dialog";
 
 type Action = "sign" | "activate" | "renew" | "version" | "terminate";
 
@@ -55,6 +57,7 @@ export function ContractActions({
   const reasonId = useId();
   const [open, setOpen] = useState<Action | null>(null);
   const [reason, setReason] = useState("");
+  const [editingTerms, setEditingTerms] = useState(false);
 
   const close = () => {
     setOpen(null);
@@ -175,6 +178,16 @@ export function ContractActions({
             </Button>
           )
         ) : null}
+        {status === "draft" ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setEditingTerms(true)}
+          >
+            <Pencil data-icon="inline-start" />
+            Edit terms
+          </Button>
+        ) : null}
         {canSign ? (
           <Button
             size="sm"
@@ -192,6 +205,14 @@ export function ContractActions({
           </Button>
         ) : null}
       </div>
+
+      {editingTerms ? (
+        <EditTermsDialog
+          contract={contract}
+          open
+          onOpenChange={setEditingTerms}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={open === "sign"}
