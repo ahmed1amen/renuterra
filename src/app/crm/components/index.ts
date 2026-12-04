@@ -77,6 +77,7 @@ export {
   draftIssues,
   draftOf,
   issueText,
+  linesFromLead,
   priceItHref,
   type QuoteDraft,
   termsOf,

@@ -16,6 +16,7 @@ import type {
   QuoteStatus,
 } from "@/mocks";
 import { addDays, daysBetween, TODAY } from "./dates";
+import { matchCustomerForLead } from "./lead-to-customer";
 
 export const STAGE_ORDER: OpportunityStage[] = [
   "new",
@@ -110,9 +111,7 @@ export function opportunityFromLead(
   ids: { id: string; number: string },
   at: string,
 ): Opportunity {
-  const customer = customers.find(
-    (c) => c.name.trim().toLowerCase() === lead.company.trim().toLowerCase(),
-  );
+  const customer = matchCustomerForLead(lead, customers);
   return {
     id: ids.id,
     number: ids.number,

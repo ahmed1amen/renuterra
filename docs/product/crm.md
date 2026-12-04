@@ -53,7 +53,14 @@ Price engine ──▶ suggested collection and disposal fees for a quote line
   - Creates an opportunity named `<company> - <interest>`, at stage `qualified`, probability 30, with the lead's owner and rating.
   - It takes the lead's expected close date and next action when they are still ahead, else a close date in 90 days and no next action.
   - The lead's requirements (frequency, volume, sites, start, address, on-site contact, compliance, contract length, payment terms, trade licence) become a note on the opportunity (`leadRequirements`), as the current CRM does.
-  - Links to an existing customer only when the name matches exactly (ignoring case).
+  - **One step, no double entry** (`convertLead`, `src/features/crm/lead-to-customer.ts`):
+    - **Existing customer:** when a customer with the same name already exists (ignoring case), the deal links to it and nothing is duplicated.
+    - **New customer:** otherwise the customer is created from the lead: name, industry, segment, emirate, address, phones, email, website, trade licence and payment terms, with the lead owner as account manager. It starts as Bronze with the New customer flag.
+    - **Contacts:** the lead person is the primary contact; the on-site contact is added with the operations role.
+    - **First site:** the first service point, "Customer - Area", is created from the lead's address and map pin, only when the pin is valid; otherwise the site is added from the customer page.
+    - **Field Service:** these are the shared records, so Field Service sees the customer and site at once. Nothing is scheduled until a contract is signed.
+  - **New quote** from a deal that came from a lead starts with one line per waste stream the lead asked for: the lead's site, its frequency, and the item most often contracted for that stream (`suggestedItemFor`). The salesperson picks the exact item and the prices.
+  - **Older prospect deals** (no customer yet): the quote builder offers "Create customer from this deal", which does the same from the deal's lead (`createCustomerForOpportunity`).
   - The lead becomes `qualified` with `convertedOpportunityId` set, and stays in the list marked Converted.
 
 ## 3. Opportunities
@@ -252,6 +259,6 @@ The old engine had three tabs (compactor, skip, hook) keyed by free-text items. 
 1. Quote numbers become sequential `SQ-000123`. Is that acceptable for documents already sent?
 2. Is the `Accepted` quote status needed separately from `Approved`?
 3. Yearly target = (MRR + SER) × 12: is the SER target monthly or yearly?
-4. Should a won opportunity create the customer automatically when it is still a prospect (today nothing is created)?
+4. Decided: converting a lead creates the customer, contacts and first site (section 2), so nothing is entered twice. Leads that convert but never buy remain customers flagged New customer; make them passive if the deal is lost.
 5. Case response targets (urgent 4 h, high 1 day, normal 3 days, low 5 days): confirm or replace.
 6. Gate fees per stream in the price engine are placeholders: confirm the real ones.

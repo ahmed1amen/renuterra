@@ -4,6 +4,7 @@ import {
   type QuoteIssue,
   quoteIssues,
   SITE_LOCATION_ISSUE,
+  suggestedItemFor,
   TODAY,
   visitsPerMonth,
 } from "@/features/crm";
@@ -11,6 +12,7 @@ import type {
   BillingUom,
   CountUnit,
   Customer,
+  Lead,
   PaymentTerms,
   PricedLine,
   Quote,
@@ -71,6 +73,32 @@ export function blankLine(servicePointId = ""): PricedLine {
     rentalCharge: 0,
     ownership: "renuterra",
   };
+}
+
+/**
+ * Quote lines from a lead's needs: one per waste stream, at the given site,
+ * on the item usually sold for that stream, with the lead's frequency. Prices
+ * are left for the salesperson (docs/product/crm.md section 2).
+ */
+export function linesFromLead(
+  lead: Lead,
+  servicePointId: string,
+  lookups: Pick<CrmLookups, "items" | "servicePoints">,
+): PricedLine[] {
+  return lead.streams.map((stream) => {
+    const item = suggestedItemFor(stream, lookups.items, lookups.servicePoints);
+    const line = blankLine(servicePointId);
+    const frequency = lead.frequency ?? line.frequency;
+    return {
+      ...line,
+      serviceItemId: item?.id ?? "",
+      collectionUom: item
+        ? collectionUomFor(item.countUnit)
+        : line.collectionUom,
+      frequency,
+      days: frequency === "weekly" ? line.days : [],
+    };
+  });
 }
 
 /** The editable part of a saved quote. */

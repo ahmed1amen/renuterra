@@ -14,6 +14,8 @@
 import { useMemo } from "react";
 import { create } from "zustand";
 import {
+  createCustomer,
+  createServicePoint,
   currentCustomers,
   syncContractServiceLines,
   useSharedCustomers,
@@ -24,6 +26,7 @@ import {
   CONTRACTS,
   type Contract,
   type ContractStatus,
+  type Customer,
   LEAD_INTERACTIONS,
   LEADS,
   type Lead,
@@ -38,6 +41,7 @@ import {
   type RateBook,
   type SalesTarget,
   SERVICE_ITEMS,
+  type ServicePoint,
   SUPPORT_CASES,
   type SupportCase,
 } from "@/mocks";
@@ -59,6 +63,11 @@ import {
   useRateBookQuery,
   useSalesTargetsQuery,
 } from "./hooks";
+import {
+  customerFromLead,
+  matchCustomerForLead,
+  servicePointFromLead,
+} from "./lead-to-customer";
 import { nextCaseNumber, nextNumber } from "./numbering";
 import {
   leadScore,
@@ -318,8 +327,42 @@ export function logInteraction(
 }
 
 /** Lead → opportunity (docs/product/crm.md section 2). */
-export function convertLead(lead: Lead) {
-  const opps = current("opportunities");
+export type ConversionResult = {
+  opp: Opportunity;
+  customer: Customer;
+  /** `true` when the customer was created now; `false` when it already existed. */
+  createdCustomer: boolean;
+  /** The first site, created from the lead's address and map pin; `null` without a valid pin. */
+  servicePoint: ServicePoint | null;
+};
+
+/**
+ * The customer, contacts and first site for a lead: the existing customer of
+ * the same name, or a new one built from the lead (docs/product/crm.md
+ * section 2). Shared with Field Service through `@/features/customers`.
+ */
+function ensureCustomerForLead(lead: Lead) {
+  const existing = matchCustomerForLead(lead, currentCustomers());
+  if (existing) {
+    return { customer: existing, createdCustomer: false, servicePoint: null };
+  }
+  const customer = createCustomer(customerFromLead(lead));
+  const site = servicePointFromLead(lead, customer);
+  return {
+    customer,
+    createdCustomer: true,
+    servicePoint: site ? createServicePoint(site) : null,
+  };
+}
+
+/**
+ * Lead to opportunity in one step: the customer (new or matched), its
+ * contacts and first site, then the opportunity on that customer. Nothing on
+ * the lead has to be typed again.
+ */
+export function convertLead(lead: Lead): ConversionResult {
+  const { customer, createdCustomer, servicePoint } =
+    ensureCustomerForLead(lead);
   const opp = add(
     "opportunities",
     opportunityFromLead(
@@ -329,14 +372,74 @@ export function convertLead(lead: Lead) {
         id: newId("opp"),
         number: nextNumber(
           "OPP-",
-          opps.map((o) => o.number),
+          current("opportunities").map((o) => o.number),
         ),
       },
       now(),
     ),
   );
   updateLead(lead.id, { status: "qualified", convertedOpportunityId: opp.id });
-  return opp;
+  return { opp, customer, createdCustomer, servicePoint };
+}
+
+/**
+ * For a deal still on a prospect: make its customer from the lead it came
+ * from (or from the deal itself when there is no lead) and link the deal.
+ */
+export function createCustomerForOpportunity(opp: Opportunity) {
+  const lead = opp.leadId
+    ? current("leads").find((l) => l.id === opp.leadId)
+    : undefined;
+  const result = lead
+    ? ensureCustomerForLead({ ...lead, company: opp.accountName })
+    : (() => {
+        const existing = matchCustomerForLead(
+          { company: opp.accountName },
+          currentCustomers(),
+        );
+        if (existing) {
+          return {
+            customer: existing,
+            createdCustomer: false,
+            servicePoint: null,
+          };
+        }
+        const customer = createCustomer({
+          name: opp.accountName,
+          industry: "",
+          tier: "bronze",
+          status: "active",
+          flags: ["new_customer"],
+          kamId: opp.ownerId,
+          emirate: "Dubai",
+          address: "",
+          phone: "",
+          email: "",
+          trn: "",
+          paymentTerms: "30 Days",
+          creditLimit: 0,
+          contacts: opp.contactName
+            ? [
+                {
+                  name: opp.contactName,
+                  title: "",
+                  role: "decision-maker",
+                  email: "",
+                  phone: "",
+                  isPrimary: true,
+                },
+              ]
+            : [],
+          billingEntities: [],
+          passiveReason: null,
+        });
+        return { customer, createdCustomer: true, servicePoint: null };
+      })();
+  updateOpportunity(opp.id, {
+    customerId: result.customer.id,
+    accountName: result.customer.name,
+  });
+  return result;
 }
 
 // ---------------------------------------------------------------- opportunities
