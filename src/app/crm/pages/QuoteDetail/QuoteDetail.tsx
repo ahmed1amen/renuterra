@@ -53,6 +53,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  type ContractTerms,
   convertQuoteToContract,
   daysBetween,
   setQuoteStatus,
@@ -64,7 +65,11 @@ import {
   useQuotes,
 } from "@/features/crm";
 import type { Quote, QuoteStatus } from "@/mocks";
-import { ConfirmDialog, QuoteLinesTable } from "./components";
+import {
+  ConfirmDialog,
+  ConvertQuoteDialog,
+  QuoteLinesTable,
+} from "./components";
 
 /** Only quotes still with the customer can change (docs/product/crm.md section 4). */
 const EDITABLE: QuoteStatus[] = ["draft", "sent"];
@@ -159,12 +164,12 @@ function Detail({ quote, lookups }: { quote: Quote; lookups: CrmLookups }) {
     toast.success(`Quote ${quote.number} ${verb}`, { description: account });
   }
 
-  function convert() {
+  function convert(terms: ContractTerms) {
     try {
-      const created = convertQuoteToContract(quote);
+      const created = convertQuoteToContract(quote, terms);
       setAction(null);
       toast.success(`Contract ${created.number} created`, {
-        description: `Draft contract from ${quote.number}. The quote is now converted.`,
+        description: `Draft from ${quote.number}, ${formatDate(created.startDate)} to ${formatDate(created.endDate)}. Sign it to put the services into Field Service.`,
       });
       router.push(`/crm/contracts/${created.id}`);
     } catch (error) {
@@ -500,14 +505,16 @@ function Detail({ quote, lookups }: { quote: Quote; lookups: CrmLookups }) {
         destructive
         onConfirm={() => changeStatus("cancelled", "cancelled")}
       />
-      <ConfirmDialog
-        open={action === "convert"}
-        onOpenChange={(open) => !open && setAction(null)}
-        title={`Convert ${quote.number} to a contract?`}
-        description={`Creates a draft contract for ${account} with the quote's ${quote.lines.length} line${quote.lines.length === 1 ? "" : "s"}, worth ${formatAed(figures.value)}. The quote becomes converted.`}
-        confirmLabel="Convert to contract"
-        onConfirm={convert}
-      />
+      {action === "convert" ? (
+        <ConvertQuoteDialog
+          quote={quote}
+          account={account}
+          value={figures.value}
+          open
+          onOpenChange={(open) => !open && setAction(null)}
+          onConvert={convert}
+        />
+      ) : null}
     </>
   );
 }

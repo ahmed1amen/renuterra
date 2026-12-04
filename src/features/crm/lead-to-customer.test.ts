@@ -5,6 +5,7 @@ import {
   useCustomerStore,
 } from "@/features/customers";
 import { LEADS, SERVICE_ITEMS, SERVICE_POINTS } from "@/mocks";
+import { contractEndDate, contractTermsFor } from "./contract-rules";
 import {
   contactsFromLead,
   customerFromLead,
@@ -14,8 +15,10 @@ import {
 } from "./lead-to-customer";
 import {
   convertLead,
+  convertQuoteToContract,
   createCustomerForOpportunity,
   createOpportunity,
+  createQuote,
   useCrmStore,
 } from "./session-store";
 
@@ -136,5 +139,76 @@ describe("convert in one step", () => {
     expect(servicePoint).not.toBeNull();
     const updated = useCrmStore.getState().opportunities.patches[opp.id];
     expect(updated?.customerId).toBe(customer.id);
+  });
+});
+
+describe("quote to contract, nothing typed again", () => {
+  it("takes the term from the lead, else today for 12 months", () => {
+    expect(contractTermsFor(lead("lead_02"), "2026-09-04")).toEqual({
+      startDate: "2026-09-20",
+      months: 24,
+    });
+    expect(contractTermsFor(undefined, "2026-09-04")).toEqual({
+      startDate: "2026-09-04",
+      months: 12,
+    });
+    // A start date already past falls back to today.
+    expect(
+      contractTermsFor(
+        { expectedStartDate: "2026-08-01", contractMonths: 6 },
+        "2026-09-04",
+      ),
+    ).toEqual({ startDate: "2026-09-04", months: 6 });
+    expect(contractEndDate({ startDate: "2026-09-20", months: 24 })).toBe(
+      "2028-09-19",
+    );
+  });
+
+  it("carries the whole chain: lead, deal, quote, contract", () => {
+    const { opp, customer, servicePoint } = convertLead(lead("lead_02"));
+    const line = {
+      id: "l1",
+      servicePointId: servicePoint?.id ?? "",
+      serviceItemId: "si_food_240",
+      collectionFee: 9,
+      collectionUom: "unit" as const,
+      disposalFee: 120,
+      disposalUom: "ton" as const,
+      frequency: "daily" as const,
+      days: [],
+      visitsPerMonth: 0,
+      window: "AM" as const,
+      quantity: 10,
+      moq: 1,
+      rebatePerTon: 0,
+      rentalCharge: 0,
+      ownership: "renuterra" as const,
+    };
+    const quote = createQuote({
+      opportunityId: opp.id,
+      customerId: customer.id,
+      accountName: customer.name,
+      contactName: "Aisha Rahman",
+      ownerId: opp.ownerId,
+      entity: "RWC",
+      status: "approved",
+      validUntil: "2026-10-04",
+      paymentTerms: "45 Days",
+      revenueType: "yearly-subscription",
+      yearlyFee: 6000,
+      lines: [line],
+      notes: "Kitchen access via the back gate only.",
+    });
+    const contract = convertQuoteToContract(quote);
+    expect(contract.customerId).toBe(customer.id);
+    expect(contract.startDate).toBe("2026-09-20");
+    expect(contract.endDate).toBe("2028-09-19");
+    expect(contract.paymentTerms).toBe("45 Days");
+    expect(contract.notes).toContain("Kitchen access via the back gate only.");
+    // Yearly subscription: caps from a year of planned quantities.
+    expect(contract.lines[0].collectionCap).toBe(30 * 10 * 12);
+    expect(contract.lines[0].disposalCap).toBeCloseTo(
+      (30 * 10 * 60 * 12) / 1000,
+    );
   });
 });
