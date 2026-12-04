@@ -8,6 +8,7 @@ import type {
   Contract,
   Customer,
   Lead,
+  LeadCompliance,
   Level,
   Opportunity,
   OpportunityStage,
@@ -128,16 +129,92 @@ export function opportunityFromLead(
     opportunityType: customer ? "additional-business" : "new-business",
     rating: lead.rating,
     urgency: lead.urgency ?? "low",
-    expectedCloseDate: addDays(TODAY, 90),
-    nextAction: null,
+    // The lead's own close date and next action carry over when set.
+    expectedCloseDate:
+      lead.expectedCloseDate && lead.expectedCloseDate >= TODAY
+        ? lead.expectedCloseDate
+        : addDays(TODAY, 90),
+    nextAction:
+      lead.nextAction && lead.nextAction.dueOn >= TODAY
+        ? lead.nextAction
+        : null,
     lossReason: null,
     wonAt: null,
     createdAt: at,
     updatedAt: at,
-    notes: lead.notes
-      ? [{ at, byId: lead.ownerId, text: `From lead: ${lead.notes}` }]
-      : [],
+    notes: [
+      lead.notes ? `From lead: ${lead.notes}` : null,
+      leadRequirements(lead),
+    ]
+      .filter((text): text is string => Boolean(text))
+      .map((text) => ({ at, byId: lead.ownerId, text })),
   };
+}
+
+export const COMPLIANCE_LABEL: Record<LeadCompliance, string> = {
+  "municipality-approval": "Municipality approval",
+  "environmental-authority": "Environmental authority",
+  "special-handling-certificate": "Special handling certificate",
+};
+
+/** Hazardous waste in scope needs at least one compliance requirement. */
+export function complianceRequired(lead: Pick<Lead, "streams">) {
+  return lead.streams.includes("hazardous");
+}
+
+/** Why a lead's form can't be saved as it stands, beyond the basic fields. */
+export function leadIssues(
+  lead: Pick<
+    Lead,
+    | "streams"
+    | "compliance"
+    | "nextAction"
+    | "expectedCloseDate"
+    | "lat"
+    | "lng"
+  >,
+) {
+  const issues: string[] = [];
+  if (complianceRequired(lead) && !lead.compliance.length) {
+    issues.push("Hazardous waste needs at least one compliance requirement.");
+  }
+  if (
+    lead.nextAction &&
+    lead.expectedCloseDate &&
+    lead.nextAction.dueOn > lead.expectedCloseDate
+  ) {
+    issues.push("The next action is after the expected close date.");
+  }
+  if ((lead.lat === null) !== (lead.lng === null)) {
+    issues.push("A map pin needs both latitude and longitude.");
+  }
+  return issues;
+}
+
+/**
+ * The lead's operational and commercial requirements as one note, so they
+ * travel to the opportunity on conversion (docs/product/crm.md section 2).
+ */
+export function leadRequirements(lead: Lead) {
+  const parts = [
+    lead.frequency ? `Frequency: ${lead.frequency}` : null,
+    lead.estimatedVolume ? `Volume: ${lead.estimatedVolume}` : null,
+    lead.siteCount ? `Sites: ${lead.siteCount}` : null,
+    lead.expectedStartDate ? `Start: ${lead.expectedStartDate}` : null,
+    lead.address ? `Address: ${lead.address}` : null,
+    lead.onsiteContactName
+      ? `On-site contact: ${lead.onsiteContactName}${lead.onsiteContactPhone ? ` (${lead.onsiteContactPhone})` : ""}`
+      : null,
+    lead.compliance.length
+      ? `Compliance: ${lead.compliance.map((c) => COMPLIANCE_LABEL[c]).join(", ")}`
+      : null,
+    lead.contractMonths ? `Contract: ${lead.contractMonths} months` : null,
+    lead.paymentTerms ? `Payment terms: ${lead.paymentTerms}` : null,
+    lead.tradeLicence ? `Trade licence: ${lead.tradeLicence}` : null,
+  ].filter(Boolean);
+  return parts.length
+    ? `Requirements from the lead. ${parts.join(". ")}.`
+    : null;
 }
 
 // ---------------------------------------------------------------- opportunities

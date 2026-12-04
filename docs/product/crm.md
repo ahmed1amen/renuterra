@@ -23,7 +23,17 @@ Price engine ──▶ suggested collection and disposal fees for a quote line
 
 ## 2. Leads
 
-- **Fields shown:** company, industry, company size, contact (first and last name, job title, phone, email), emirate and area, waste types, source, rating, score, owner, batch code, estimated value, notes.
+- **Fields**, in the form's five tabs:
+  - **Contact:** topic, first and last name, job title, email, business phone, mobile, WhatsApp, preferred contact (`phone`, `email`, `whatsapp`).
+  - **Company and site:** company, industry, website, trade licence, emirate, area, address, map pin (click the map, as for a service point), number of sites, on-site contact and phone.
+  - **Service needs:** waste streams, required compliance, interest, collection frequency, estimated volume (in their words), expected start date.
+  - **Qualification:** source, owner, rating, budget, urgency, company size, estimated value, score, notes.
+  - **Follow-up:** next action and date, expected close date, contract length in months, payment terms.
+- **Checks:**
+  - Mobile, WhatsApp and on-site phones must be UAE numbers when filled in.
+  - Hazardous waste needs at least one compliance requirement: `municipality-approval`, `environmental-authority`, `special-handling-certificate`.
+  - The next action can't be after the expected close date.
+  - A map pin needs both coordinates (`leadIssues`).
 - **Status:** `new`, `contacted`, `qualified`, `proposal-sent`, `negotiation`, `nurture`, `unqualified`, `lost`, `junk`. Default `new`.
 - **Source:** `website`, `referral`, `cold-call`, `event`, `campaign`, `public-relations`, `advertisement`, `linkedin`, `lead-generator`, `other`. Default `website`.
 - **Rating:** `hot`, `warm`, `cold`. Default `warm`.
@@ -40,7 +50,9 @@ Price engine ──▶ suggested collection and disposal fees for a quote line
   - The newest next action is shown on the lead.
 - **Convert to opportunity:**
   - Refused if the lead is already converted.
-  - Creates an opportunity named `<company> - <interest>`, at stage `qualified`, probability 30, close date in 90 days, with the lead's owner and rating.
+  - Creates an opportunity named `<company> - <interest>`, at stage `qualified`, probability 30, with the lead's owner and rating.
+  - It takes the lead's expected close date and next action when they are still ahead, else a close date in 90 days and no next action.
+  - The lead's requirements (frequency, volume, sites, start, address, on-site contact, compliance, contract length, payment terms, trade licence) become a note on the opportunity (`leadRequirements`), as the current CRM does.
   - Links to an existing customer only when the name matches exactly (ignoring case).
   - The lead becomes `qualified` with `convertedOpportunityId` set, and stays in the list marked Converted.
 

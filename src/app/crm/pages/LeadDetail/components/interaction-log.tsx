@@ -156,7 +156,9 @@ function NextActionBanner({ interaction }: { interaction: LeadInteraction }) {
             )}
           >
             Due {formatDate(due)},{" "}
-            {overdue ? `overdue by ${-days} days` : formatDaysFrom(days)}
+            {overdue
+              ? `overdue by ${-days} ${-days === 1 ? "day" : "days"}`
+              : formatDaysFrom(days)}
           </p>
         ) : null}
       </div>

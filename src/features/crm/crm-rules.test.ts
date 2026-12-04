@@ -32,7 +32,14 @@ import {
 } from "./customer-rules";
 import { addMonths } from "./dates";
 import { contractBaseNumber, nextCaseNumber, nextNumber } from "./numbering";
-import { deriveStage, leadScore, opportunityFlags } from "./pipeline";
+import {
+  complianceRequired,
+  deriveStage,
+  leadIssues,
+  leadScore,
+  opportunityFlags,
+  opportunityFromLead,
+} from "./pipeline";
 import { priceServiceItem } from "./price-engine";
 import { lineEstimate, valueByRevenueType, visitsPerMonth } from "./quote-math";
 import { dashboardMetrics, pipelineDeals, targetProgress } from "./reports";
@@ -386,5 +393,67 @@ describe("fixtures", () => {
       expect(sites.has(line.servicePointId)).toBe(true);
       expect(items.has(line.serviceItemId)).toBe(true);
     }
+  });
+});
+
+describe("lead fields", () => {
+  const lead = (id: string) => {
+    const found = LEADS.find((l) => l.id === id);
+    if (!found) throw new Error(id);
+    return found;
+  };
+
+  it("needs compliance when hazardous waste is in scope", () => {
+    const base = lead("lead_10");
+    expect(complianceRequired(base)).toBe(true);
+    expect(leadIssues(base)).toEqual([]);
+    expect(leadIssues({ ...base, compliance: [] })).toContain(
+      "Hazardous waste needs at least one compliance requirement.",
+    );
+    // Every fixture lead with hazardous waste has its compliance recorded.
+    for (const l of LEADS.filter(complianceRequired)) {
+      expect(l.compliance.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("flags a next action after the close date and a half-entered pin", () => {
+    const base = lead("lead_01");
+    expect(
+      leadIssues({
+        ...base,
+        nextAction: { type: "call", dueOn: "2026-12-01" },
+        expectedCloseDate: "2026-10-01",
+      }),
+    ).toContain("The next action is after the expected close date.");
+    expect(leadIssues({ ...base, lng: null })).toContain(
+      "A map pin needs both latitude and longitude.",
+    );
+  });
+
+  it("carries close date, next action and requirements to the opportunity", () => {
+    const l = lead("lead_02");
+    const opp = opportunityFromLead(
+      l,
+      CUSTOMERS,
+      { id: "o", number: "OPP-1" },
+      "2026-09-04T09:00:00Z",
+    );
+    expect(opp.expectedCloseDate).toBe(l.expectedCloseDate);
+    expect(opp.nextAction).toEqual(l.nextAction);
+    const note = opp.notes.map((n) => n.text).join(" ");
+    expect(note).toContain("Frequency: daily");
+    expect(note).toContain("Volume: 10 × 240L food bins a day");
+    expect(note).toContain("Payment terms: 45 Days");
+  });
+
+  it("falls back to 90 days when the lead's close date has passed", () => {
+    const opp = opportunityFromLead(
+      { ...lead("lead_02"), expectedCloseDate: "2026-08-01", nextAction: null },
+      CUSTOMERS,
+      { id: "o", number: "OPP-1" },
+      "2026-09-04T09:00:00Z",
+    );
+    expect(opp.expectedCloseDate).toBe("2026-12-03");
+    expect(opp.nextAction).toBeNull();
   });
 });

@@ -79,7 +79,48 @@ export type Lead = {
   batchCode: string | null;
   campaign: string | null;
   convertedOpportunityId: string | null;
+
+  // Contact details
+  /** What the enquiry is about, as a short title: "Night collection, 3 towers". */
+  topic: string;
+  mobile: string | null;
+  whatsapp: string | null;
+  preferredContact: PreferredContact;
+  website: string | null;
+
+  // Location
+  address: string;
+  /** Map pin of the main site, when known. */
+  lat: number | null;
+  lng: number | null;
+  /** How many sites they want serviced. */
+  siteCount: number | null;
+  onsiteContactName: string | null;
+  onsiteContactPhone: string | null;
+
+  // Service needs
+  frequency: ServiceFrequency | null;
+  /** In their words: "8 × 1100L bins a day", "2 skips a week". */
+  estimatedVolume: string | null;
+  expectedStartDate: string | null;
+  tradeLicence: string | null;
+  /** Needed when hazardous waste is in scope (docs/product/crm.md section 2). */
+  compliance: LeadCompliance[];
+
+  // Sales follow-up
+  nextAction: NextAction | null;
+  expectedCloseDate: string | null;
+  /** Contract length they are asking for, in months. */
+  contractMonths: number | null;
+  paymentTerms: PaymentTerms | null;
 };
+
+export type PreferredContact = "phone" | "email" | "whatsapp";
+
+export type LeadCompliance =
+  | "municipality-approval"
+  | "environmental-authority"
+  | "special-handling-certificate";
 
 export type LeadInteractionType =
   | "note"
